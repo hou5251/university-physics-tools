@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学物理 · 物理符号查询工具</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#101c2e; --muted:#5b6b85;
+    --line:#e7ecf5; --accent:#2456d6; --warn-bg:#fff8e8; --warn-line:#eda21b; --warn-ink:#6b4a08;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    font-size:15px; line-height:1.72; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1060px; margin:0 auto; padding:0 22px 60px}
+
+  header.hero{
+    background:
+      radial-gradient(1200px 300px at 85% -10%, rgba(56,189,248,.28), transparent 60%),
+      radial-gradient(900px 300px at 10% 120%, rgba(167,139,250,.30), transparent 60%),
+      linear-gradient(135deg,#0b1a3a 0%,#16295c 55%,#123b62 100%);
+    color:#fff; padding:38px 22px 28px;
+  }
+  .hero-in{max-width:1060px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end; gap:18px; flex-wrap:wrap}
+  .hero h1{margin:0 0 6px; font-size:28px; letter-spacing:1px; font-weight:700}
+  .hero h1 span{color:#7dd3fc}
+  .hero p{margin:0; color:#c3d4f2; font-size:14px; letter-spacing:.4px}
+  .hero .links{display:flex; gap:8px; flex-wrap:wrap}
+  .hero .links a{
+    text-decoration:none; color:#fff; border:1px solid rgba(255,255,255,.32); background:rgba(255,255,255,.08);
+    padding:8px 14px; border-radius:10px; font-size:13px; white-space:nowrap; transition:.2s;
+  }
+  .hero .links a:hover{background:#fff; color:#0b1a3a}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:16px 22px 18px; margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 26px rgba(15,23,42,.035);
+  }
+  .card h3{margin:0 0 10px; font-size:15.5px; letter-spacing:.4px; color:#1b2c49; display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+  .card h3::before{content:""; width:4px; height:16px; border-radius:2px; background:var(--accent); flex:0 0 4px}
+  .card h3 small{font-weight:400; color:var(--muted); font-size:12.5px; margin-left:4px}
+
+  /* 搜索区 */
+  .search-card{padding:18px 22px 16px}
+  .search-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .search-ico{
+    width:42px; height:42px; flex:0 0 42px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#2456d6,#4f7df3); color:#fff; font-family:"Cambria Math","Times New Roman",serif; font-size:20px;
+    box-shadow:0 6px 14px rgba(36,86,214,.28);
+  }
+  #q{
+    flex:1; min-width:240px; font-size:18px; padding:10px 15px; border:1.5px solid #cdd8ee; border-radius:11px;
+    outline:none; background:#fbfcff; color:#0d1728; transition:.2s;
+  }
+  #q:focus{border-color:#3b6fe0; background:#fff; box-shadow:0 0 0 4px rgba(59,111,224,.12)}
+  #q::placeholder{color:#98a6bd; font-size:15px}
+  .btn{
+    cursor:pointer; border:1px solid #d3dcee; background:#f8faff; color:#33445f; font:inherit; font-size:13.5px;
+    padding:8px 16px; border-radius:10px; transition:.15s; white-space:nowrap;
+  }
+  .btn:hover{border-color:#3b6fe0; color:#1d4ed8; background:#eef4ff}
+  .row-lab{font-size:12.3px; color:var(--muted); margin:14px 0 6px; letter-spacing:.4px}
+  .chips{display:flex; gap:7px; flex-wrap:wrap}
+  .chip{
+    cursor:pointer; border:1px solid #d8e1f2; background:#f8faff; color:#2c4370; font:inherit; font-size:12.8px;
+    padding:3px 11px; border-radius:999px; transition:.15s; white-space:nowrap;
+  }
+  .chip:hover{border-color:#3b6fe0; color:#1d4ed8; background:#eef4ff}
+  .chip.on{background:#2456d6; border-color:#2456d6; color:#fff; font-weight:600}
+  .chip.sym{font-family:"Cambria Math","Times New Roman",serif; font-size:14.5px; padding:2px 12px}
+  .meta{margin-top:12px; font-size:12.5px; color:var(--muted)}
+
+  /* 结果列表 */
+  .list-head{font-size:13px; color:var(--muted); margin:22px 2px 8px; letter-spacing:.3px}
+  .items{display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:8px}
+  .item{
+    display:flex; align-items:center; gap:10px; text-align:left; cursor:pointer; font:inherit;
+    background:#fff; border:1px solid var(--line); border-radius:11px; padding:8px 12px; transition:.15s;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+  }
+  .item:hover{border-color:#9fb6e8; box-shadow:0 4px 14px rgba(36,86,214,.10); transform:translateY(-1px)}
+  .item.on{border-color:#2456d6; background:#f3f7ff; box-shadow:0 0 0 2px rgba(36,86,214,.14)}
+  .item .isym{
+    flex:0 0 auto; min-width:34px; text-align:center; font-family:"Cambria Math","Times New Roman",serif;
+    font-size:19px; color:#14337a; font-weight:600;
+  }
+  .item .iname{flex:1; min-width:0; font-size:13.5px; color:#1b2c49; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .item .icat{flex:0 0 auto; font-size:11px; color:#fff; background:#8fa3c4; border-radius:5px; padding:0 6px; line-height:1.7}
+
+  /* 详情 */
+  .detail{padding:20px 24px 20px}
+  .dhead{display:flex; align-items:center; gap:18px; flex-wrap:wrap; padding-bottom:14px; border-bottom:1px solid var(--line)}
+  .dsym{
+    min-width:76px; height:76px; padding:0 14px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-family:"Cambria Math","Times New Roman",serif; font-size:40px; font-weight:700; color:#14337a;
+    background:linear-gradient(160deg,#f2f6ff,#e3edff); border:1px solid #d5e2fb;
+  }
+  .dsym.long{font-size:26px}
+  .dinfo{flex:1; min-width:180px}
+  .dname{font-size:21px; font-weight:700; color:#0f1c33; letter-spacing:.3px}
+  .dmeta{font-size:12.8px; color:var(--muted); margin-top:3px}
+  .badgecat{display:inline-block; font-size:11.5px; color:#fff; border-radius:999px; padding:1px 10px; margin-right:6px; vertical-align:1px; font-weight:600}
+  .block{margin-top:14px}
+  .blab{font-size:12px; color:#5872a0; letter-spacing:2px; margin-bottom:4px; font-weight:600}
+  .ddef{font-size:15px; color:#16243b; margin:0; line-height:1.8}
+  .flist{display:flex; flex-direction:column; gap:6px}
+  .fline{
+    font-family:"Cambria Math","Times New Roman",serif; font-size:16.5px; color:#0d1728; line-height:1.75;
+    background:#f7f9ff; border:1px solid #e3eaf8; border-left:3px solid #4f7df3; border-radius:8px; padding:6px 13px; letter-spacing:.2px;
+  }
+  .fline i{font-style:italic}
+  .dpt{font-size:14px; color:#33445f; margin:0; line-height:1.75}
+  .tip{margin-top:14px; background:var(--warn-bg); border-left:4px solid var(--warn-line); padding:8px 13px; border-radius:8px; font-size:13.2px; color:var(--warn-ink); line-height:1.65}
+  .dlink{margin-top:14px; padding-top:12px; border-top:1px dashed var(--line)}
+  .dlink a{
+    text-decoration:none; color:#1d4ed8; font-size:13.2px; font-weight:600;
+  }
+  .dlink a:hover{text-decoration:underline}
+
+  .empty{padding:26px 18px; text-align:center; color:var(--muted); font-size:14px}
+  .empty b{color:#33445f}
+  .welcome h3{margin-bottom:8px}
+  .welcome p{margin:0 0 8px; font-size:14px; color:#33445f}
+  .welcome ul{margin:6px 0 0; padding-left:20px; font-size:13.6px; color:#42526b}
+  .welcome li{margin-bottom:4px}
+
+  /* 浏览 */
+  .bgroup{margin-bottom:14px}
+  .bgroup:last-child{margin-bottom:0}
+  .bhead{display:flex; align-items:center; gap:8px; font-size:13.5px; color:#1b2c49; font-weight:600; margin-bottom:7px}
+  .bhead .cnt{font-weight:400; font-size:11.5px; color:var(--muted)}
+  .bpills{display:flex; flex-wrap:wrap; gap:6px}
+  .pill{
+    cursor:pointer; display:inline-flex; align-items:baseline; gap:5px; border:1px solid #dfe6f4; background:#fbfcff;
+    border-radius:8px; padding:3px 9px; font:inherit; transition:.15s;
+  }
+  .pill:hover{border-color:#3b6fe0; background:#eef4ff}
+  .pill .ps{font-family:"Cambria Math","Times New Roman",serif; font-size:15.5px; color:#14337a; font-weight:600}
+  .pill .pn{font-size:12px; color:#52627c}
+
+  footer{margin-top:36px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; text-align:center; line-height:1.9}
+
+  @media (max-width:760px){
+    .hero h1{font-size:22px}
+    .card{padding:14px 15px}
+    .detail{padding:16px 16px}
+    .dsym{min-width:60px; height:60px; font-size:32px}
+    .dname{font-size:18px}
+    .fline{font-size:15px}
+    .items{grid-template-columns:1fr}
+  }
+  @media print{
+    .search-card,.items,.browse,#browse,.hint,footer .no{display:none !important}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>大学物理 · <span>物理符号查询</span></h1>
+      <p>输入一个符号，立刻知道它代表什么、涉及哪些公式、属于哪一章</p>
+    </div>
+    <div class="links">
+      <a href="./大学物理-重要知识点与公式速查.html">← 返回速查手册</a>
+      <a href="./大学物理-求导与积分工具.html">求导与积分工具</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 搜索 -->
+  <div class="card search-card" id="search">
+    <div class="search-row">
+      <div class="search-ico">?</div>
+      <input id="q" type="text" spellcheck="false" autocomplete="off" placeholder="输入符号、中文名或英文名：λ / omega / 角动量 / 电场强度">
+      <button class="btn" id="clear" type="button">清空</button>
+    </div>
+    <div class="row-lab">按模块筛选（点击切换）</div>
+    <div class="chips" id="cats"></div>
+    <div class="row-lab">常用符号（点一下直接查）</div>
+    <div class="chips" id="hot"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <!-- 结果列表 -->
+  <div id="list"></div>
+
+  <!-- 详情 -->
+  <div id="detail"></div>
+
+  <!-- 符号总览 -->
+  <div class="card" id="browse">
+    <h3>符号总览 <small>按模块浏览全部收录的符号，点击即可查看释义</small></h3>
+    <div id="browseBody"></div>
+  </div>
+
+  <footer>
+    大学物理 · 物理符号查询工具 · 纯前端单文件，离线可用<br>
+    内容与《大学物理-重要知识点与公式速查》14 个模块对应；<span class="no">符号条目可点击跳转到手册对应章节。</span>
+  </footer>
+</div>
+
+<script id="data">
+/* ============================================================
+   符号数据：E(符号, 中文名, 英文别名, 单位, 分类, 含义, [公式], 知识点, 易错提示, 章节锚点)
+   ============================================================ */
+var CH = {
+  c1:'第1章 质点运动学', c2:'第2章 质点动力学', c3:'第3章 刚体力学基础',
+  c4:'第4章 机械振动与机械波', c5:'第5章 气体动理论', c6:'第6章 热力学定律',
+  c7:'第7章 静电场', c8:'第8章 恒定磁场', c9:'第9章 电磁感应',
+  c10:'第10章 振动与波动', c11:'第11章 光学', c12:'第12章 热学',
+  c13:'第13章 相对论', c14:'第14章 量子物理', math:'附录B 高数公式'
+};
+var CATS = {
+  mech:['力学','#2456d6'], vib:['振动与波','#0e9488'], thermo:['热学','#d97706'], em:['电磁学','#be123c'],
+  opt:['光学','#7c3aed'], rel:['相对论','#4f46e5'], qm:['量子物理','#0e7490'], math:['数学符号','#475569']
+};
+function E(sym,name,py,unit,cat,def,fs,pt,note,ch){ return {sym:sym,name:name,py:py,unit:unit,cat:cat,def:def,fs:fs,pt:pt,note:note||'',ch:ch}; }
+
+var SYMBOLS = [
+/* ---------------- 力学 ---------------- */
+E('r','位置矢量（径矢）','r position radius vector','m','mech',
+  '从坐标原点指向质点的矢量，用来确定质点在空间中的位置。',
+  ['<i>r</i> = <i>x</i><b>i</b> + <i>y</i><b>j</b> + <i>z</i><b>k</b>','<i>r</i> = √(<i>x</i>² + <i>y</i>² + <i>z</i>²)','<b>v</b> = d<b>r</b>/d<i>t</i>','<b>a</b> = d²<b>r</b>/d<i>t</i>²'],
+  '描述质点空间位置；轨迹由消去 t 得到。','注意区分 r（位矢大小）与 |Δr|（位移大小）。','c1'),
+E('Δr','位移','delta r displacement','m','mech',
+  '质点在一段时间内位置矢量的增量，是矢量：末位置减初位置。',
+  ['Δ<b>r</b> = <b>r</b>₂ − <b>r</b>₁','|Δ<b>r</b>| ≤ Δ<i>s</i>（路程）','<b>v</b><sub>平均</sub> = Δ<b>r</b>/Δ<i>t</i>'],
+  '位移与路程的区别；求平均速度用位移。','Δr（位矢大小之差）≠ |Δr|（位移大小）。','c1'),
+E('x','位置坐标','x coordinate position','m','mech',
+  '一维直线运动中质点的位置坐标；x(t) 称为运动方程。',
+  ['<i>x</i> = <i>x</i>(<i>t</i>)','<i>v</i> = d<i>x</i>/d<i>t</i>','<i>a</i> = d²<i>x</i>/d<i>t</i>²','<i>x</i> = <i>x</i>₀ + <i>v</i>₀<i>t</i> + ½<i>at</i>²'],
+  '一维运动学的基本量；位移 Δx = x₂ − x₁。','','c1'),
+E('v','速度','v velocity speed','m/s','mech',
+  '位置对时间的一阶导数，矢量，方向沿轨迹切线；其大小 |v| 称为速率。',
+  ['<b>v</b> = d<b>r</b>/d<i>t</i>，<i>v</i> = d<i>s</i>/d<i>t</i>','<i>v</i> = <i>v</i>₀ + <i>at</i>','<i>v</i> = <i>R</i>ω','<i>v</i>² − <i>v</i>₀² = 2<i>a</i>(<i>x</i> − <i>x</i>₀)'],
+  '运动学核心量；求导得加速度，积分得位移。','平均速度 ≠ 平均速率；v 是矢量，速率是标量。','c1'),
+E('a','加速度','a acceleration','m/s²','mech',
+  '速度对时间的一阶导数（位置对时间的二阶导数）。',
+  ['<b>a</b> = d<b>v</b>/d<i>t</i> = d²<b>r</b>/d<i>t</i>²','<i>a</i> = <i>v</i> d<i>v</i>/d<i>x</i>（消去 t）','<i>a<sub>n</sub></i> = <i>v</i>²/ρ，<i>a<sub>t</sub></i> = d<i>v</i>/d<i>t</i>','<b>F</b> = <i>m</i><b>a</b>'],
+  '描述速度变化快慢；变加速运动用积分处理。','a 方向由 Δv 方向决定；曲线运动中 a 不一定沿轨迹方向。','c1'),
+E('a_t','切向加速度','tangential acceleration','m/s²','mech',
+  '加速度沿轨迹切线方向的分量，反映速度<strong>大小</strong>的变化。',
+  ['<i>a<sub>t</sub></i> = d<i>v</i>/d<i>t</i>','<i>a<sub>t</sub></i> = <i>R</i>β','<i>a<sub>t</sub></i> = <i>R</i> dω/d<i>t</i>'],
+  '自然坐标系分解 a = a_t τ + a_n n。','匀速圆周运动 a_t = 0；a_t 可正可负。','c1'),
+E('a_n','法向加速度（向心加速度）','normal centripetal acceleration','m/s²','mech',
+  '加速度垂直于速度方向的分量，反映速度<strong>方向</strong>的变化。',
+  ['<i>a<sub>n</sub></i> = <i>v</i>²/ρ','<i>a<sub>n</sub></i> = <i>R</i>ω²','<i>a<sub>n</sub></i> = <i>R</i>ω² = 4π²<i>R</i>/<i>T</i>²'],
+  '圆周运动中始终指向圆心。','匀速圆周运动加速度并不为零；总加速度 a = √(a_t² + a_n²)。','c1'),
+E('θ','角位置 / 角位移','theta angle angular displacement','rad','mech',
+  '描述刚体定轴转动时转过角度的物理量。',
+  ['θ = <i>s</i>/<i>R</i>','ω = dθ/d<i>t</i>','<i>s</i> = <i>R</i>θ','<i>W</i> = ∫<i>M</i> dθ'],
+  '圆周运动与刚体转动的角量描述。','弧度是无量纲的；匀变速转动 θ = ω₀t + ½βt²。','c1'),
+E('ω','角速度','omega angular velocity','rad/s','mech',
+  '角位置对时间的导数；定轴转动（以及圆周运动）中描述转动快慢的矢量，方向沿转轴。',
+  ['ω = dθ/d<i>t</i>','<i>v</i> = <i>R</i>ω','<i>a<sub>n</sub></i> = <i>R</i>ω²','<i>T</i> = 2π/ω，ω = 2πν'],
+  '转动运动学；也用于简谐振动的角频率 ω = √(k/m)。','ω 与转速 n（r/min）不同：ω = 2πn/60。','c1'),
+E('β','角加速度','beta angular acceleration','rad/s²','mech',
+  '角速度对时间的导数，描述转动快慢变化的快慢。',
+  ['β = dω/d<i>t</i> = d²θ/d<i>t</i>²','<i>a<sub>t</sub></i> = <i>R</i>β','<i>M</i> = <i>I</i>β','ω² − ω₀² = 2βθ'],
+  '刚体定轴转动的运动学与转动定律。','匀变速转动与匀变速直线运动公式一一对应。','c1'),
+E('t','时间','t time','s','mech',
+  '描述运动过程持续时间的参量，也是求导/积分中的自变量。',
+  ['<i>v</i> = d<i>x</i>/d<i>t</i>','<i>x</i> = <i>x</i>₀ + <i>v</i>₀<i>t</i> + ½<i>at</i>²','<i>I</i> = ∫<i>F</i> d<i>t</i>'],
+  '运动学与过程描述的自变量。','热学中 t 常表示摄氏温度，T 表示热力学温度。','c1'),
+E('g','重力加速度','g gravity gravitational acceleration','m/s²','mech',
+  '地球表面物体所受重力产生的加速度，约 9.8 m/s²。',
+  ['<i>g</i> = <i>GM</i>/<i>R</i>²','<i>G</i><sub>重</sub> = <i>mg</i>','<i>H</i> = <i>v</i>₀²sin²θ/(2<i>g</i>)'],
+  '重力、抛体运动、单摆等模型中都出现。','计算中常取 g = 10 m/s² 或 9.8 m/s²，看题目要求。','c1'),
+E('G','引力常量','G gravitational constant','N·m²/kg²','mech',
+  '万有引力定律中的比例常量，G = 6.67×10⁻¹¹ N·m²/kg²。',
+  ['<i>F</i> = <i>Gm</i>₁<i>m</i>₂/<i>r</i>²','<i>g</i> = <i>GM</i>/<i>R</i>²','<i>E</i><sub>p</sub> = −<i>Gm</i>₁<i>m</i>₂/<i>r</i>'],
+  '万有引力定律、引力势能、天体运动。','引力势能以无穷远为零，所以是负值。','c2'),
+E('m','质量','m mass','kg','mech',
+  '物体惯性大小的量度；也用于表示物质的多少。',
+  ['<b>F</b> = <i>m</i><b>a</b>，<b>p</b> = <i>m</i><b>v</b>','<i>E</i><sub>k</sub> = ½<i>mv</i>²','<i>E</i>₀ = <i>m</i>₀<i>c</i>²'],
+  '牛顿第二定律、动量、动能、质能关系。','相对论中质量随速度增大 m = γm₀；磁矩也用 m 表示。','c2'),
+E('F','力','F force','N','mech',
+  '物体之间的相互作用，使物体产生加速度或发生形变；矢量。',
+  ['<b>F</b> = <i>m</i><b>a</b> = d<b>p</b>/d<i>t</i>','<i>F</i> = −<i>kx</i>（弹力）','<i>f</i> = μ<i>N</i>（滑动摩擦）','<b>F</b> = <i>q</i><b>v</b> × <b>B</b>（洛伦兹力）'],
+  '牛顿三定律、力的合成与分解、功与冲量。','受力分析是力学题的起点；作用力与反作用力不能抵消。','c2'),
+E('p','动量','p momentum','kg·m/s','mech',
+  '质量与速度的乘积，矢量；描述物体运动状态的量。',
+  ['<b>p</b> = <i>m</i><b>v</b>','<b>I</b> = ∫<b>F</b> d<i>t</i> = Δ<b>p</b>','<b>F</b> = d<b>p</b>/d<i>t</i>','光子：<i>p</i> = <i>h</i>/λ = <i>E</i>/<i>c</i>'],
+  '动量定理、动量守恒、碰撞、微观粒子波粒二象性。','动量是矢量；碰撞中动量守恒但动能不一定守恒。','c2'),
+E('I','冲量','impulse','N·s','mech',
+  '力对时间的积分，是矢量，等于动量的变化量。',
+  ['<b>I</b> = ∫<b>F</b> d<i>t</i> = Δ<b>p</b>','<i>I</i> = <i>F̄</i>Δ<i>t</i>（平均冲力）','<i>F̄</i> = Δ<i>p</i>/Δ<i>t</i>'],
+  '动量定理；F–t 图线下的面积等于冲量。','I 还用来表示电流、转动惯量、光强——看上下文或下标区分。','c2'),
+E('L','角动量','L angular momentum','kg·m²/s','mech',
+  '位矢与动量的叉积；对定轴转动刚体 L = Iω。',
+  ['<b>L</b> = <b>r</b> × <b>p</b>','<i>L</i> = <i>I</i>ω','<b>M</b> = d<b>L</b>/d<i>t</i>','角动量守恒：<i>M</i><sub>外</sub> = 0 ⟹ <i>L</i> = 常量'],
+  '角动量定理、角动量守恒（开普勒第二定律、收臂转椅）。','L 依赖参考点；L 与其他量的多义见总览。','c2'),
+E('M','力矩','M torque moment of force','N·m','mech',
+  '力使物体绕轴（或绕点）转动的作用效果，等于位矢与力的叉积。',
+  ['<b>M</b> = <b>r</b> × <b>F</b>，<i>M</i> = <i>Fr</i> sinφ = <i>Fd</i>','<i>M</i> = <i>I</i>β','<i>W</i> = ∫<i>M</i> dθ','<b>M</b> = <b>m</b> × <b>B</b>（磁力矩）'],
+  '刚体定轴转动定律、角动量定理、平衡条件。','d 为力臂（转轴到力的作用线的垂直距离）。','c3'),
+E('J','转动惯量（教材也常用 J）','J moment of inertia','kg·m²','mech',
+  '刚体对某根转轴的转动惯性量度；部分教材写 J，本手册写 I。',
+  ['<i>J</i> = Σ<i>m<sub>i</sub>r<sub>i</sub></i>² = ∫<i>r</i>² d<i>m</i>','<i>M</i> = <i>J</i>β','<i>L</i> = <i>J</i>ω','<i>E</i><sub>k</sub> = ½<i>J</i>ω²'],
+  '转动定律、转动动能、角动量；与转轴位置有关（平行轴定理 J = J_C + md²）。','细杆过中心 mL²/12、过端点 mL²/3；圆盘 ½mR²；球 ⅖mR²。','c3'),
+E('W','功','W work','J','mech',
+  '力对空间的累积效果，等于力沿位移的积分；过程量。',
+  ['<i>W</i> = ∫<b>F</b>·d<b>r</b> = ∫<i>F</i> cosθ d<i>s</i>','<i>W</i><sub>合</sub> = Δ<i>E</i><sub>k</sub>','<i>W</i> = ∫<i>M</i> dθ','<i>W</i> = ∫<i>p</i> d<i>V</i>（气体）'],
+  '动能定理、功能原理、机械能守恒；功率 P = dW/dt。','功与路径有关（摩擦力的功）；W 也是瓦特的符号（单位）。','c2'),
+E('E_k','动能','kinetic energy','J','mech',
+  '物体由于运动而具有的能量，等于 ½mv²。',
+  ['<i>E</i><sub>k</sub> = ½<i>mv</i>²','<i>W</i><sub>合</sub> = Δ<i>E</i><sub>k</sub>','<i>E</i><sub>k</sub> = <i>p</i>²/(2<i>m</i>)'],
+  '动能定理、机械能守恒、碰撞中的能量转化。','相对论动能 E_k = (γ−1)m₀c²；动能是标量。','c2'),
+E('E_p','势能','potential energy','J','mech',
+  '由物体间相对位置（或形变）决定的能量，属于相互作用的系统。',
+  ['<i>E</i><sub>p</sub> = <i>mgh</i>（重力）','<i>E</i><sub>p</sub> = ½<i>kx</i>²（弹性）','<i>E</i><sub>p</sub> = −<i>Gm</i>₁<i>m</i>₂/<i>r</i>（引力）','<i>F</i> = −d<i>E</i><sub>p</sub>/d<i>x</i>'],
+  '保守力、功能原理、机械能守恒。','势能零点可任意选取；引力势能以无穷远为零，故为负。','c2'),
+E('P','功率','P power','W','mech',
+  '功对时间的变化率，描述做功快慢。',
+  ['<i>P</i> = d<i>W</i>/d<i>t</i>','<i>P</i> = <b>F</b>·<b>v</b>','<i>P</i> = <i>M</i>ω','<i>P</i> = <i>UI</i>（电功率）'],
+  '功率与速度的关系（汽车启动模型）、机械效率。','P 还可表示电极化强度、压强（少见），看上下文。','c2'),
+E('k','劲度系数','k spring constant stiffness','N/m','mech',
+  '弹簧（或弹性体）的劲度系数，即产生单位形变所需的力。',
+  ['<i>F</i> = −<i>kx</i>','ω = √(<i>k</i>/<i>m</i>)','<i>T</i> = 2π√(<i>m</i>/<i>k</i>)','<i>E</i><sub>p</sub> = ½<i>kx</i>²'],
+  '简谐振动的回复力与周期。','k 还表示波数、玻耳兹曼常量、静电力常量——带下标或看章节。','c4'),
+E('μ','摩擦因数','mu coefficient of friction','无量纲','mech',
+  '两个相互接触的物体间摩擦力与正压力的比值。',
+  ['<i>f</i> = μ<i>N</i>（滑动摩擦）','<i>f</i><sub>静</sub> ≤ μ<sub>s</sub><i>N</i>','<i>f</i> = μ<i>N</i>'],
+  '滑动摩擦力、最大静摩擦力；常与受力平衡、动力学联用。','摩擦因数无单位；μ 也表示磁导率 μ₀、约化质量、线密度。','c2'),
+E('μ','约化质量','mu reduced mass','kg','mech',
+  '两体问题化为单体问题时引入的等效质量。',
+  ['μ = <i>m</i>₁<i>m</i>₂/(<i>m</i>₁ + <i>m</i>₂)','Δ<i>E</i><sub>k</sub> = ½μ(<i>v</i>₁ − <i>v</i>₂)²(1 − <i>e</i>²)','相对运动：<b>r</b> = <b>r</b>₁ − <b>r</b>₂'],
+  '碰撞动能损失公式、两体相对运动。','','c2'),
+E('e','恢复系数','e coefficient of restitution','无量纲','mech',
+  '描述碰撞恢复程度的系数：碰后分离速度与碰前接近速度之比。',
+  ['<i>e</i> = (<i>v</i>₂′ − <i>v</i>₁′)/(<i>v</i>₁ − <i>v</i>₂)','<i>e</i> = 1 完全弹性碰撞','<i>e</i> = 0 完全非弹性碰撞'],
+  '碰撞分类与动能损失计算。','e 也是元电荷、致冷系数的符号；注意区分。','c2'),
+
+/* ---------------- 振动与波 ---------------- */
+E('A','振幅','A amplitude','m','vib',
+  '简谐振动中物体离开平衡位置的最大距离。',
+  ['<i>x</i> = <i>A</i> cos(ω<i>t</i> + φ)','<i>v</i><sub>max</sub> = <i>A</i>ω','<i>a</i><sub>max</sub> = <i>A</i>ω²','<i>E</i> = ½<i>kA</i>²'],
+  '简谐振动的运动方程、能量。','A 还可表示面积、逸出功；由初条件 A = √(x₀² + v₀²/ω²)。','c4'),
+E('φ','初相位','phi phase initial phase','rad','vib',
+  '简谐振动在 t = 0 时刻的相位，决定振动的初始状态。',
+  ['<i>x</i> = <i>A</i> cos(ω<i>t</i> + φ)','tanφ = −<i>v</i>₀/(ω<i>x</i>₀)','φ 所在象限由 x₀、v₀ 符号共同确定'],
+  '旋转矢量法、振动方程。','φ 也可表示电势（部分教材）；相位 φ(t) = ωt + φ₀。','c4'),
+E('T','周期','T period','s','vib',
+  '振动或波完成一次全振动所需的时间。',
+  ['<i>T</i> = 2π/ω','<i>T</i> = 2π√(<i>m</i>/<i>k</i>)（弹簧）','<i>T</i> = 2π√(<i>l</i>/<i>g</i>)（单摆）','<i>T</i> = 2π√(<i>I</i>/<i>mgd</i>)（复摆）'],
+  '简谐振动、单摆、复摆、机械波。','T 也用作热力学温度、张力、周期（交变电流）；带下标/看上下文。','c4'),
+E('ν','频率','nu frequency','Hz','vib',
+  '单位时间内完成全振动的次数，等于周期的倒数。',
+  ['ν = 1/<i>T</i>','ω = 2πν','<i>u</i> = λν','ν<sub>拍</sub> = |ν₁ − ν₂|'],
+  '简谐振动、机械波、多普勒效应、光子能量。','ν 也用作物质的量（mol）——符号相同，单位不同。','c4'),
+E('u','波速','u wave speed','m/s','vib',
+  '波形（振动状态）在介质中传播的速度，由介质性质决定。',
+  ['<i>u</i> = λ/<i>T</i> = λν','<i>u</i> = ω/<i>k</i>','<i>u</i> = √(<i>F</i><sub>T</sub>/μ)（弦上横波）','<i>u</i> = √(γ<i>RT</i>/<i>M</i>)（理想气体声速）'],
+  '波函数、波的传播、声速。','波速 u ≠ 质点振动速度 v = ∂y/∂t；频率由波源决定，波速由介质决定。','c4'),
+E('k','波数','k wave number','rad/m','vib',
+  '单位长度内的相位变化（角波数），k = 2π/λ。',
+  ['<i>k</i> = 2π/λ','<i>y</i> = <i>A</i> cos(ω<i>t</i> − <i>kx</i> + φ)','<i>u</i> = ω/<i>k</i>'],
+  '平面简谐波的表达式。','k 与劲度系数、玻耳兹曼常量、静电力常量符号相同，看单位区分。','c4'),
+E('λ','波长','lambda wavelength','m','vib',
+  '波在一个周期内传播的距离；同一时刻波线上相邻两个同相点之间的距离。',
+  ['<i>u</i> = λν = λ/<i>T</i>','Δφ = 2πΔ<i>x</i>/λ','<i>y</i> = <i>A</i> cos[2π(<i>t</i>/<i>T</i> − <i>x</i>/λ) + φ]','德布罗意波：λ = <i>h</i>/<i>p</i>'],
+  '机械波、干涉衍射、光学、物质波。','介质中波长 λ = λ₀/n；λ 也可表示线电荷密度、平均自由程 λ̄。','c4'),
+E('y','波函数（位移）','y wave displacement','m','vib',
+  '沿 x 方向传播的平面简谐波中，x 处质点在 t 时刻的位移。',
+  ['<i>y</i>(<i>x</i>,<i>t</i>) = <i>A</i> cos[ω(<i>t</i> − <i>x</i>/<i>u</i>) + φ]','沿 −x 传播：把 − 改为 +','<i>y</i> = <i>A</i> cos(ω<i>t</i> − <i>kx</i> + φ)'],
+  '平面简谐波、波形图与振动图、波的能量。','ωt 与 kx 异号 → 沿 +x 传播；同号 → 沿 −x 传播。','c4'),
+E('Δφ','相位差','delta phi phase difference','rad','vib',
+  '两个振动（或波在两点）的相位之差。',
+  ['Δφ = 2πΔ<i>x</i>/λ','Δφ = ωΔ<i>t</i>','Δφ = (φ₂ − φ₁) − 2π(<i>r</i>₂ − <i>r</i>₁)/λ'],
+  '波的干涉、振动合成。','干涉判据：Δφ = 2kπ 加强，Δφ = (2k+1)π 减弱（必须带初相差）。','c4'),
+E('Δr','波程差','delta r path difference','m','vib',
+  '两列相干波从各自波源到空间同一点的路程之差。',
+  ['Δ<i>r</i> = <i>r</i>₂ − <i>r</i>₁','同相波源加强：Δ<i>r</i> = <i>k</i>λ','同相波源减弱：Δ<i>r</i> = (2<i>k</i>+1)λ/2'],
+  '波的干涉（同相波源的情形）。','与位移 Δr 同符号；波源不同相时必须用相位差公式。','c4'),
+E('I','波的能流密度（波强）','I intensity wave intensity','W/m²','vib',
+  '单位时间内通过垂直于传播方向的单位面积的平均能量。',
+  ['<i>I</i> = w̄<i>u</i> = ½ρ<i>uA</i>²ω²','<i>I</i> = <i>P</i>/<i>S</i>','球面波：<i>I</i> ∝ 1/<i>r</i>²'],
+  '波的能量与能流、声强、电磁波强度。','注意 ρ 为体密度（W/m²）；对弦波用线密度 μ 得到的是功率 P（W）。','c4'),
+E('w̄','平均能量密度','w average energy density','J/m³','vib',
+  '单位体积内波的平均能量。',
+  ['w̄ = ½ρ<i>A</i>²ω²','<i>w</i> = ρ<i>A</i>²ω² sin²[ω(<i>t</i> − <i>x</i>/<i>u</i>)]','<i>I</i> = w̄<i>u</i>'],
+  '波的能量、能流密度。','能量密度周期为 T/2；动能、势能同相且同大小。','c4'),
+E('L','声强级','L sound intensity level','dB','vib',
+  '用分贝表示的声强等级。',
+  ['<i>L</i> = 10 lg(<i>I</i>/<i>I</i>₀)','<i>I</i>₀ = 10⁻¹² W/m²','<i>I</i> = <i>P</i>/(4π<i>r</i>²)'],
+  '声波、噪声级。','dB 是对数标度：声强增大 10 倍，声强级增加 10 dB。','c10'),
+E('v_o, v_s','观察者速率、波源速率','observer source speed doppler','m/s','vib',
+  '多普勒效应公式中观察者（o）和波源（s）相对于介质的速率。',
+  ['ν′ = ν(<i>u</i> ± <i>v</i><sub>o</sub>)/(<i>u</i> ∓ <i>v</i><sub>s</sub>)','靠近使频率升高：观察者靠近取 +，波源靠近分母取 −'],
+  '多普勒效应（声波、雷达测速）。','先判断"靠近还是远离"，再用"靠近频率升高"检查符号。','c4'),
+E('ν拍','拍频','beat frequency','Hz','vib',
+  '两个频率相近的振动合成时，合振幅周期性变化的频率。',
+  ['ν<sub>拍</sub> = |ν₁ − ν₂|','<i>x</i> = 2<i>A</i> cos(πΔν·<i>t</i>) cos(2πν̄<i>t</i>)'],
+  '振动的合成——拍现象。','拍频是两频率之差，不是和。','c4'),
+
+/* ---------------- 热学 ---------------- */
+E('p','压强','p pressure','Pa','thermo',
+  '单位面积上所受的正压力；气体的压强是大量分子碰撞器壁的宏观表现。',
+  ['<i>p</i> = <i>F</i>/<i>S</i>','<i>pV</i> = ν<i>RT</i>','<i>p</i> = (2/3)<i>n</i>ε̄<sub>k</sub>','<i>W</i> = ∫<i>p</i> d<i>V</i>'],
+  '理想气体状态方程、压强公式、气体做功。','p 也可表示动量；1 atm = 1.013×10⁵ Pa。','c5'),
+E('V','体积','V volume','m³','thermo',
+  '系统占据的空间大小（气体状态参量之一）。',
+  ['<i>pV</i> = ν<i>RT</i>','<i>W</i> = ∫<i>p</i> d<i>V</i>','等温：<i>pV</i> = 常量'],
+  '状态方程、准静态做功、循环过程。','V 也常表示电势或电压；注意单位 m³（1 L = 10⁻³ m³）。','c5'),
+E('T','热力学温度','T thermodynamic temperature','K','thermo',
+  '以绝对零度为起点的温度，等于摄氏温度加 273.15。',
+  ['<i>T</i> = <i>t</i> + 273.15','<i>pV</i> = ν<i>RT</i>','ε̄<sub>k</sub> = (3/2)<i>kT</i>','η<sub>C</sub> = 1 − <i>T</i>₂/<i>T</i>₁'],
+  '状态方程、能量均分定理、卡诺循环。','所有热学公式中的温度必须用 K；t 表示摄氏度。','c5'),
+E('t','摄氏温度','t celsius temperature','℃','thermo',
+  '日常使用的摄氏温标温度。',
+  ['<i>T</i> = <i>t</i> + 273.15','Δ<i>T</i> = Δ<i>t</i>'],
+  '温度换算。','计算卡诺效率等必须换 K；温差 1 ℃ = 1 K。','c5'),
+E('ν','物质的量','nu amount of substance','mol','thermo',
+  '表示所含分子数多少的物理量，单位摩尔。',
+  ['ν = <i>m</i>/<i>M</i> = <i>N</i>/<i>N</i>ₐ','<i>pV</i> = ν<i>RT</i>','<i>E</i> = ν(<i>i</i>/2)<i>RT</i>'],
+  '理想气体状态方程、内能、热容。','ν 也用作频率；摩尔质量 M 的单位 kg/mol 或 g/mol 要统一。','c5'),
+E('n','分子数密度','n number density','m⁻³','thermo',
+  '单位体积内的分子数。',
+  ['<i>n</i> = <i>N</i>/<i>V</i> = <i>p</i>/(<i>kT</i>)','<i>p</i> = <i>nkT</i>','λ̄ = 1/(√2π<i>d</i>²<i>n</i>)'],
+  '压强公式、平均自由程、碰撞频率。','n 还表示折射率、主量子数——看单位和上下文。','c5'),
+E('N','分子总数','N number of molecules','个','thermo',
+  '系统内分子的总个数。',
+  ['<i>N</i> = ν<i>N</i>ₐ','<i>N</i> = <i>nV</i>','<i>f</i>(<i>v</i>) = (1/<i>N</i>) d<i>N</i>/d<i>v</i>'],
+  '状态方程、速率分布函数、内能。','N 也常表示线圈匝数、光栅总缝数；看章节。','c5'),
+E('R','摩尔气体常量','R molar gas constant','J/(mol·K)','thermo',
+  '理想气体状态方程中的普适常量，R = 8.31 J/(mol·K)。',
+  ['<i>pV</i> = ν<i>RT</i>','<i>C</i><sub>p,m</sub> − <i>C</i><sub>V,m</sub> = <i>R</i>','<i>R</i> = <i>kN</i>ₐ'],
+  '状态方程、迈耶公式、绝热方程。','R 也常表示半径、电阻、分辨本领、里德伯常量。','c5'),
+E('k_B','玻耳兹曼常量','k_B Boltzmann constant','J/K','thermo',
+  '联系宏观温度与微观平均能量的常量，k = 1.38×10⁻²³ J/K。',
+  ['<i>k</i> = <i>R</i>/<i>N</i>ₐ','ε̄<sub>k</sub> = (3/2)<i>kT</i>','<i>p</i> = <i>nkT</i>','<i>S</i> = <i>k</i> lnΩ'],
+  '温度公式、能量均分、熵的统计意义。','常简写为 k（与本手册中劲度系数、波数符号区分）。','c5'),
+E('N_A','阿伏伽德罗常量','N_A Avogadro constant','mol⁻¹','thermo',
+  '1 mol 任何物质所含的分子（或原子）数，N_A = 6.02×10²³ mol⁻¹。',
+  ['ν = <i>N</i>/<i>N</i>ₐ','<i>N</i>ₐ = 6.02×10²³ mol⁻¹','<i>R</i> = <i>kN</i>ₐ'],
+  '物质的量、分子数与内能换算。','注意与分子数 N 的区别：N = νN_A。','c5'),
+E('i','自由度','i degrees of freedom','个','thermo',
+  '确定分子空间位置所需的独立坐标数（能量均分定理中每个自由度平均能量 ½kT）。',
+  ['ε̄ = (<i>i</i>/2)<i>kT</i>','<i>E</i> = ν(<i>i</i>/2)<i>RT</i>','单原子 i = 3，刚性双原子 i = 5，刚性多原子 i = 6'],
+  '能量均分定理、理想气体内能、摩尔热容。','振动自由度在常温下被"冻结"，不计入刚性分子自由度。','c5'),
+E('ε̄_k','分子平均平动动能','epsilon_k average translational kinetic energy','J','thermo',
+  '气体分子平动动能的平均值，只与温度有关。',
+  ['ε̄<sub>k</sub> = (3/2)<i>kT</i>','<i>p</i> = (2/3)<i>n</i>ε̄<sub>k</sub>','<i>T</i> = (2/3<i>k</i>)ε̄<sub>k</sub>'],
+  '温度公式、压强公式的微观解释。','只计平动；分子总平均动能为 (i/2)kT（双原子 i=5 时更大）。','c5'),
+E('v_p','最概然速率','v_p most probable speed','m/s','thermo',
+  '麦克斯韦速率分布曲线峰值对应的速率。',
+  ['<i>v</i><sub>p</sub> = √(2<i>kT</i>/<i>m</i>) = √(2<i>RT</i>/<i>M</i>)','<i>v</i><sub>p</sub> = √2·√(<i>RT</i>/<i>M</i>)'],
+  '麦克斯韦速率分布律。','三种速率大小：v_p < v̄ < √v̄²（1.414 : 1.596 : 1.732）。','c5'),
+E('v̄','平均速率','v average speed','m/s','thermo',
+  '所有分子速率的算术平均值。',
+  ['v̄ = √(8<i>kT</i>/π<i>m</i>) = √(8<i>RT</i>/π<i>M</i>)','z̄ = √2π<i>d</i>²v̄<i>n</i>','λ̄ = v̄/z̄'],
+  '速率分布、平均碰撞频率、平均自由程。','v̄ 不等于 √v̄²（方均根速率）；v̄ 也用于平均速度（矢量）——看上下文。','c5'),
+E('v_rms','方均根速率','v_rms root-mean-square speed','m/s','thermo',
+  '速率平方平均值的平方根，√v̄²。',
+  ['√v̄² = √(3<i>kT</i>/<i>m</i>) = √(3<i>RT</i>/<i>M</i>)','ε̄<sub>k</sub> = ½<i>m</i>√v̄²²'],
+  '分子平均平动动能、温度公式。','三者之比 v_p : v̄ : √v̄² = √2 : √(8/π) : √3。','c5'),
+E('λ̄','平均自由程','lambda_bar mean free path','m','thermo',
+  '气体分子在连续两次碰撞之间平均经过的路程。',
+  ['λ̄ = 1/(√2π<i>d</i>²<i>n</i>)','λ̄ = <i>kT</i>/(√2π<i>d</i>²<i>p</i>)','z̄ = v̄/λ̄'],
+  '平均自由程、平均碰撞频率。','λ̄ ∝ T/p：温度越高、压强越低，自由程越长。','c5'),
+E('d','分子有效直径','d molecular effective diameter','m','thermo',
+  '把分子视为弹性小球时的等效直径。',
+  ['z̄ = √2π<i>d</i>²v̄<i>n</i>','λ̄ = 1/(√2π<i>d</i>²<i>n</i>)'],
+  '碰撞频率、平均自由程。','d 也用于表示双缝间距、光栅常数、膜厚、电位移——看上下文。','c5'),
+E('z̄','平均碰撞频率','z collision frequency','s⁻¹','thermo',
+  '一个分子单位时间内与其他分子平均碰撞的次数。',
+  ['z̄ = √2π<i>d</i>²v̄<i>n</i>','z̄ = v̄/λ̄'],
+  '气体动理论中的碰撞理论。','n 为分子数密度；z̄ ∝ n ∝ p/T。','c5'),
+E('Q','热量','Q heat','J','thermo',
+  '系统与外界之间因温度差而传递的能量；吸热为正、放热为负。',
+  ['<i>Q</i> = Δ<i>E</i> + <i>W</i>','<i>Q</i> = ν<i>C</i>Δ<i>T</i>','<i>Q</i> = <i>mc</i>Δ<i>T</i>','<i>Q</i> = <i>λm</i>（相变）'],
+  '热力学第一定律、热容、相变潜热。','Q 是过程量，不是状态函数；Q 也用于电容器电荷、电荷量（看单位）。','c6'),
+E('E','内能（理想气体）','E internal energy','J','thermo',
+  '系统内所有分子热运动能量与分子间势能的总和；理想气体内能只与温度有关。',
+  ['<i>E</i> = ν(<i>i</i>/2)<i>RT</i>','Δ<i>E</i> = ν<i>C</i><sub>V,m</sub>Δ<i>T</i>','<i>E</i> = (<i>i</i>/2)<i>pV</i>'],
+  '热力学第一定律、能量均分定理、理想气体内能。','E 还是电场强度、能量、杨氏模量、总能量、静能等符号；看单位和章节。','c6'),
+E('C_V,m','摩尔定容热容','C_Vm molar heat capacity at constant volume','J/(mol·K)','thermo',
+  '1 mol 物质在体积不变时，温度升高 1 K 所吸收的热量。',
+  ['<i>C</i><sub>V,m</sub> = (<i>i</i>/2)<i>R</i>','Δ<i>E</i> = ν<i>C</i><sub>V,m</sub>Δ<i>T</i>','<i>Q</i><sub>V</sub> = ν<i>C</i><sub>V,m</sub>Δ<i>T</i>'],
+  '等容过程、内能计算、比热容比。','理想气体内能变化对任何过程都用 C_V,m 计算。','c6'),
+E('C_p,m','摩尔定压热容','C_pm molar heat capacity at constant pressure','J/(mol·K)','thermo',
+  '1 mol 物质在压强不变时，温度升高 1 K 所吸收的热量。',
+  ['<i>C</i><sub>p,m</sub> = ((<i>i</i>+2)/2)<i>R</i>','<i>C</i><sub>p,m</sub> = <i>C</i><sub>V,m</sub> + <i>R</i>','<i>Q</i><sub>p</sub> = ν<i>C</i><sub>p,m</sub>Δ<i>T</i>'],
+  '等压过程、迈耶公式。','C_p,m > C_V,m，因为等压膨胀要额外对外做功。','c6'),
+E('γ','比热容比（绝热指数）','gamma ratio of specific heats','无量纲','thermo',
+  '摩尔定压热容与摩尔定容热容之比，γ = C_p/C_V。',
+  ['γ = <i>C</i><sub>p,m</sub>/<i>C</i><sub>V,m</sub> = (<i>i</i>+2)/<i>i</i>','<i>pV</i><sup>γ</sup> = 常量','<i>TV</i><sup>γ−1</sup> = 常量','单原子 γ = 5/3，双原子 γ = 7/5'],
+  '绝热过程方程、声速公式。','γ 也用作相对论洛伦兹因子；两者符号相同。','c6'),
+E('η','热机效率','eta thermal efficiency','无量纲','thermo',
+  '热机对外做的净功与从高温热源吸收的热量之比。',
+  ['η = <i>W</i>/<i>Q</i>₁ = 1 − <i>Q</i>₂/<i>Q</i>₁','η<sub>C</sub> = 1 − <i>T</i>₂/<i>T</i>₁','η = <i>W</i>/<i>Q</i>₁'],
+  '循环过程、卡诺循环、卡诺定理。','Q₁ 是所有吸热过程之和；卡诺公式中 T 用热力学温度。','c6'),
+E('e','致冷系数','e coefficient of performance','无量纲','thermo',
+  '致冷机从低温热源吸收的热量与外界所做净功之比。',
+  ['<i>e</i> = <i>Q</i>₂/<i>W</i> = <i>Q</i>₂/(<i>Q</i>₁ − <i>Q</i>₂)','<i>e</i><sub>C</sub> = <i>T</i>₂/(<i>T</i>₁ − <i>T</i>₂)'],
+  '致冷循环、卡诺致冷机。','e 也用于元电荷、恢复系数、自然常数。','c6'),
+E('S','熵','S entropy','J/K','thermo',
+  '描述系统无序程度的态函数，定义为可逆过程中 đQ/T 的积分。',
+  ['d<i>S</i> = đ<i>Q</i><sub>可逆</sub>/<i>T</i>','Δ<i>S</i> = ∫d<i>Q</i>/<i>T</i>','Δ<i>S</i> = ν<i>C</i><sub>V,m</sub>ln(<i>T</i>₂/<i>T</i>₁) + ν<i>R</i>ln(<i>V</i>₂/<i>V</i>₁)','孤立系统 Δ<i>S</i> ≥ 0'],
+  '热力学第二定律、熵增原理、可逆与不可逆过程。','熵是状态函数，ΔS 只看初末态；S = k lnΩ。','c6'),
+E('Ω','微观状态数（热力学概率）','Omega number of microstates','个','thermo',
+  '与某一宏观状态相对应的微观状态数目。',
+  ['<i>S</i> = <i>k</i> lnΩ','Ω 越大 → 熵越大 → 越无序'],
+  '热力学第二定律的统计意义。','Ω 也常表示角速度（大 ω）或欧姆（单位），看上下文。','c6'),
+E('M','摩尔质量','M molar mass','kg/mol','thermo',
+  '1 mol 物质的质量；数值上等于相对分子质量（单位不同）。',
+  ['ν = <i>m</i>/<i>M</i>','<i>pV</i> = (<i>m</i>/<i>M</i>)<i>RT</i>','<i>v</i><sub>p</sub> = √(2<i>RT</i>/<i>M</i>)'],
+  '状态方程、三种统计速率。','M 还表示力矩、磁化强度、互感系数——看上下文。','c5'),
+E('ρ','质量密度','rho mass density','kg/m³','thermo',
+  '单位体积的质量（也常用于电荷体密度、电阻率，看上下文）。',
+  ['ρ = <i>m</i>/<i>V</i>','ρ = <i>pM</i>/(<i>RT</i>)','<i>p</i> = (1/3)ρ√v̄²²'],
+  '密度、理想气体状态方程、波的能量密度。','电荷体密度也用 ρ（C/m³），单位不同。','c5'),
+
+/* ---------------- 电磁学 ---------------- */
+E('q','电荷量','q electric charge','C','em',
+  '物体所带电荷的多少；元电荷的整数倍（电荷量子化）。',
+  ['<i>F</i> = <i>kq</i>₁<i>q</i>₂/<i>r</i>²','<i>E</i> = <i>F</i>/<i>q</i>₀','<i>q</i> = ∫<i>I</i> d<i>t</i>','<i>q</i> = <i>Ne</i>'],
+  '库仑定律、电场强度定义、电流的定义。','感应电荷 q = NΔΦ/R；电容电荷 q = CU。','c7'),
+E('e','元电荷','e elementary charge','C','em',
+  '自然界电荷的最小单元，e = 1.60×10⁻¹⁹ C。',
+  ['<i>e</i> = 1.60×10⁻¹⁹ C','<i>q</i> = <i>Ne</i>','<i>eU</i>₀ = <i>hν</i> − <i>A</i>'],
+  '电荷量子化、光电效应、相对论静能。','e 也是恢复系数、致冷系数、自然常数 2.718…。','c7'),
+E('k','静电力常量','k Coulomb constant','N·m²/C²','em',
+  '库仑定律中的比例常量 k = 1/(4πε₀) = 9.0×10⁹ N·m²/C²。',
+  ['<i>F</i> = <i>kq</i>₁<i>q</i>₂/<i>r</i>²','<i>E</i> = <i>kq</i>/<i>r</i>²','<i>V</i> = <i>kq</i>/<i>r</i>','<i>k</i> = 1/(4πε₀)'],
+  '库仑定律、点电荷的场强与电势。','k 与劲度系数、波数、玻耳兹曼常量同符号，看单位区分。','c7'),
+E('E','电场强度','E electric field intensity','N/C 或 V/m','em',
+  '单位正试探电荷在电场中某点所受的力，矢量；反映电场自身的性质。',
+  ['<b>E</b> = <b>F</b>/<i>q</i>₀','<i>E</i> = <i>q</i>/(4πε₀<i>r</i>²)','∮<b>E</b>·d<b>S</b> = <i>q</i><sub>内</sub>/ε₀','<b>E</b> = −∇<i>V</i>'],
+  '库仑定律、电场叠加、高斯定理、环路定理与电势。','E 还是能量、内能、杨氏模量、总能量；看单位和上下文。','c7'),
+E('Φ_e','电通量','Phi_e electric flux','N·m²/C','em',
+  '穿过某一曲面的电场强度通量，等于 E 与 dS 点乘的面积分。',
+  ['Φ<sub>e</sub> = ∫<b>E</b>·d<b>S</b>','闭合面：Φ<sub>e</sub> = <i>q</i><sub>内</sub>/ε₀','<i>E</i> = σ/(2ε₀)（无限大平面）'],
+  '高斯定理及其应用。','高斯定理只对球、柱、面对称好用；q内只算闭合面内电荷。','c7'),
+E('ε₀','真空介电常数','epsilon_0 permittivity of free space','F/m','em',
+  '真空的介电常数，ε₀ = 8.85×10⁻¹² C²/(N·m²)（F/m）。',
+  ['ε₀ = 8.85×10⁻¹² C²/(N·m²)','<i>k</i> = 1/(4πε₀)','<i>D</i> = ε₀ε<sub>r</sub><i>E</i>','<i>c</i> = 1/√(ε₀μ₀)'],
+  '库仑定律、电容、电场能量、电磁波速。','与相对介电常数 ε_r 一起出现；ε 也用于电动势、能量子。','c7'),
+E('ε_r','相对介电常数','epsilon_r relative permittivity','无量纲','em',
+  '介质介电常数与真空介电常数之比，ε_r = ε/ε₀。',
+  ['<i>D</i> = ε₀ε<sub>r</sub><i>E</i>','<i>C</i> = ε₀ε<sub>r</sub><i>S</i>/<i>d</i>','<i>E</i> = <i>E</i>₀/ε<sub>r</sub>（介质中）'],
+  '电介质的极化、有介质时的电容与高斯定理。','真空 ε_r = 1；空气近似为 1。','c7'),
+E('σ','面电荷密度','sigma surface charge density','C/m²','em',
+  '单位面积上所带的电荷量。',
+  ['<i>E</i> = σ/(2ε₀)（无限大均匀带电平面）','导体表面 <i>E</i> = σ/ε₀','<i>q</i> = ∫σ d<i>S</i>'],
+  '无限大带电平面、导体静电平衡、高斯定理。','σ 还表示斯特藩–玻耳兹曼常量（W/(m²·K⁴)）。','c7'),
+E('λ','线电荷密度','lambda linear charge density','C/m','em',
+  '单位长度上所带的电荷量。',
+  ['<i>E</i> = λ/(2πε₀<i>r</i>)（无限长带电直线）','<i>q</i> = ∫λ d<i>l</i>','<i>V</i> = (λ/2πε₀) ln(<i>r</i>₀/<i>r</i>)'],
+  '无限长带电直线的电场；连续电荷分布的积分。','λ 也常表示波长；单位 C/m 与 m 区分。','c7'),
+E('ρ','体电荷密度','rho volume charge density','C/m³','em',
+  '单位体积内所带的电荷量。',
+  ['<i>q</i> = ∫ρ d<i>V</i>','∮<b>D</b>·d<b>S</b> = <i>q</i>₀<sub>内</sub>','球体内 <i>E</i> = <i>qr</i>/(4πε₀<i>R</i>³)'],
+  '连续带电体的场强、电势与高斯定理。','ρ 也用于质量密度（kg/m³）。','c7'),
+E('V','电势','V electric potential','V','em',
+  '单位正电荷从该点移到电势零点时电场力所做的功；等于单位正电荷在该点的电势能。',
+  ['<i>V</i><sub>P</sub> = ∫<sub>P</sub><sup>∞</sup> <b>E</b>·d<b>l</b>','点电荷 <i>V</i> = <i>kq</i>/<i>r</i>','<i>V</i> = Σ<i>V<sub>i</sub></i> = ∫<i>k</i>d<i>q</i>/<i>r</i>'],
+  '电势叠加、典型带电体的电势分布。','电势零点通常取无穷远（无限长带电体除外）；V 也常表示体积。','c7'),
+E('U','电势差（电压）','U electric potential difference voltage','V','em',
+  '两点电势之差，等于把单位正电荷从 A 移到 B 时电场力做的功。',
+  ['<i>U</i><sub>AB</sub> = <i>V</i><sub>A</sub> − <i>V</i><sub>B</sub> = ∫<sub>A</sub><sup>B</sup> <b>E</b>·d<b>l</b>','<i>W</i><sub>AB</sub> = <i>qU</i><sub>AB</sub>','<i>C</i> = <i>Q</i>/<i>U</i>','<i>U</i> = <i>IR</i>'],
+  '电势差、电场力做功、电容、全电路。','U 也用于内能（热学 U）；看章节。','c7'),
+E('φ','电势（部分教材记法）','phi electric potential','V','em',
+  '有些教材用 φ 表示电势（本手册用 V）。',
+  ['φ<sub>P</sub> = ∫<sub>P</sub><sup>∞</sup> <b>E</b>·d<b>l</b>','<b>E</b> = −∇φ','φ = <i>kq</i>/<i>r</i>'],
+  '电势、电场与电势的微分关系。','φ 也常表示初相位（振动）；看上下文。','c7'),
+E('D','电位移','D electric displacement','C/m²','em',
+  '引入电介质后为简化计算定义的辅助矢量，D = ε₀E + P。',
+  ['<b>D</b> = ε₀<b>E</b> + <b>P</b> = ε₀ε<sub>r</sub><b>E</b>','∮<b>D</b>·d<b>S</b> = <i>q</i>₀<sub>内</sub>','<i>w</i><sub>e</sub> = ½<b>D</b>·<b>E</b>'],
+  '有电介质时的高斯定理、电场能量。','有介质时 ∮D·dS 只计入自由电荷；D 也用于双缝到屏距离、圆孔直径。','c7'),
+E('P','电极化强度','P polarization','C/m²','em',
+  '单位体积内分子电偶极矩的矢量和，描述电介质的极化程度。',
+  ['<b>P</b> = Σ<b>p</b><sub>分子</sub>/Δ<i>V</i>','<b>D</b> = ε₀<b>E</b> + <b>P</b>','<b>P</b> = ε₀χ<sub>e</sub><b>E</b>'],
+  '电介质的极化、D 与 E 的关系。','P 也常表示功率（W）、压强（少见），看单位。','c7'),
+E('C','电容','C capacitance','F','em',
+  '电容器所带电荷量与两板间电势差的比值；描述导体（或电容器）储存电荷能力。',
+  ['<i>C</i> = <i>Q</i>/<i>U</i>','平行板 <i>C</i> = ε₀ε<sub>r</sub><i>S</i>/<i>d</i>','<i>W</i> = ½<i>CU</i>²','串联 1/<i>C</i> = Σ1/<i>C<sub>i</sub></i>'],
+  '电容的定义、计算、串并联、电场能量。','C 也是库仑（单位）、摩尔热容、热容的符号；看上下文。','c7'),
+E('w','电场（磁场）能量密度','w energy density','J/m³','em',
+  '单位体积内静电场所具有的能量。',
+  ['<i>w</i><sub>e</sub> = ½ε₀ε<sub>r</sub><i>E</i>² = ½<b>D</b>·<b>E</b>','<i>w</i><sub>m</sub> = <i>B</i>²/(2μ₀μ<sub>r</sub>)','<i>W</i> = ∫<i>w</i> d<i>V</i>'],
+  '电容器储能、电磁场能量。','电场能密度 ∝ E²；电容器充电 W = ½CU²。','c7'),
+E('B','磁感应强度','B magnetic flux density','T','em',
+  '描述磁场强弱和方向的矢量，由运动电荷（或电流）受到的磁场力定义。',
+  ['<b>F</b> = <i>q</i><b>v</b> × <b>B</b>','<i>B</i> = μ₀<i>I</i>/(2π<i>a</i>)（无限长直导线）','∮<b>B</b>·d<b>l</b> = μ₀Σ<i>I</i>','Φ = ∫<b>B</b>·d<b>S</b>'],
+  '毕奥–萨伐尔定律、安培环路定理、电磁感应、洛伦兹力。','磁感线闭合，无源无汇；1 T = 1 N/(A·m)。','c8'),
+E('H','磁场强度','H magnetic field intensity','A/m','em',
+  '有磁介质时引入的辅助矢量，H = B/μ₀ − M。',
+  ['<b>B</b> = μ₀(<b>H</b> + <b>M</b>) = μ₀μ<sub>r</sub><b>H</b>','∮<b>H</b>·d<b>l</b> = Σ<i>I</i>₀','<b>S</b> = <b>E</b> × <b>H</b>'],
+  '磁介质中的安培环路定理、电磁波能流。','介质中先求 H 再求 B；H 也用于普朗克常量（h）大小写区分。','c8'),
+E('μ₀','真空磁导率','mu_0 vacuum permeability','N/A²','em',
+  '真空的磁导率，μ₀ = 4π×10⁻⁷ N/A²。',
+  ['μ₀ = 4π×10⁻⁷ N/A²','<i>B</i> = μ₀<i>I</i>/(2π<i>a</i>)','<i>L</i> = μ₀<i>n</i>²<i>V</i>','<i>c</i> = 1/√(ε₀μ₀)'],
+  '毕奥–萨伐尔定律、安培环路定理、自感、电磁波。','μ₀ = 4π×10⁻⁷ 是定义值（近似）。','c8'),
+E('μ_r','相对磁导率','mu_r relative permeability','无量纲','em',
+  '介质磁导率与真空磁导率之比，μ_r = μ/μ₀。',
+  ['<i>B</i> = μ₀μ<sub>r</sub><i>H</i>','顺磁质 μ<sub>r</sub> > 1，抗磁质 μ<sub>r</sub> < 1','铁磁质 μ<sub>r</sub> ≫ 1'],
+  '磁介质的磁化、磁导率。','铁磁质 μ_r 随磁场变化，且有磁滞现象。','c8'),
+E('M','磁化强度','M magnetization','A/m','em',
+  '单位体积内分子磁矩的矢量和，描述磁介质的磁化程度。',
+  ['<b>M</b> = Σ<b>m</b>/Δ<i>V</i>','<b>B</b> = μ₀(<b>H</b> + <b>M</b>)','<b>M</b> = χ<sub>m</sub><b>H</b>'],
+  '磁介质中的磁场、H 与 B 的关系。','M 也用于力矩、摩尔质量、互感系数——看单位区分。','c8'),
+E('m','磁矩','m magnetic moment','A·m²','em',
+  '描述载流线圈（或磁偶极子）磁性质的矢量，m = NISn。',
+  ['<b>m</b> = <i>NIS</i><b>n</b>','<b>M</b> = <b>m</b> × <b>B</b>','<i>E</i><sub>p</sub> = −<b>m</b>·<b>B</b>','<i>W</i><sub>磁</sub> = <i>mB</i>(cosθ₂ − cosθ₁)'],
+  '磁力矩、磁偶极子势能、磁介质磁化。','n 为单位法矢（右手螺旋定）；m 也用于质量。','c8'),
+E('I','电流','I electric current','A','em',
+  '单位时间内通过导体截面的电荷量。',
+  ['<i>I</i> = d<i>q</i>/d<i>t</i>','<i>I</i> = <i>U</i>/<i>R</i>','<i>B</i> = μ₀<i>I</i>/(2π<i>a</i>)'],
+  '恒定电流、磁场、电磁感应。','I 也用于冲量、转动惯量、波强——看单位/上下文。','c8'),
+E('U_H','霍尔电势差','U_H Hall voltage','V','em',
+  '霍尔效应中在导体两侧产生的横向电势差。',
+  ['<i>U</i><sub>H</sub> = <i>IB</i>/(<i>nqd</i>) = <i>K</i><sub>H</sub><i>IB</i>/<i>d</i>','<i>K</i><sub>H</sub> = 1/(<i>nq</i>)'],
+  '霍尔效应、测定载流子浓度与导电类型。','d 为沿磁场方向的厚度；U_H 的极性可判断载流子正负。','c8'),
+E('K_H','霍尔系数','K_H Hall coefficient','m³/C','em',
+  '霍尔效应中与材料性质有关的系数 K_H = 1/(nq)。',
+  ['<i>K</i><sub>H</sub> = 1/(<i>nq</i>)','<i>U</i><sub>H</sub> = <i>K</i><sub>H</sub><i>IB</i>/<i>d</i>','<i>n</i> = 1/(<i>K</i><sub>H</sub><i>e</i>)'],
+  '霍尔效应的应用。','K_H 正负对应载流子正负（空穴/电子）。','c8'),
+E('Φ','磁通量','Phi magnetic flux','Wb','em',
+  '穿过某一曲面的磁感应强度通量。',
+  ['Φ = ∫<b>B</b>·d<b>S</b>','匀强磁场垂直平面：Φ = <i>BS</i>','<i>ε</i> = −dΦ/d<i>t</i>','闭合面 ∮<b>B</b>·d<b>S</b> = 0'],
+  '磁场的高斯定理、法拉第电磁感应定律。','磁通量的正负由法线方向决定；Φ 也用于电势（φ）。','c8'),
+E('Ψ','磁链 / 电位移通量','Psi flux linkage displacement flux','Wb 或 C','em',
+  '磁链 Ψ = NΦ（全磁通）；Ψ_D 表示电位移通量。',
+  ['Ψ = <i>N</i>Φ','<i>ε</i> = −dΨ/d<i>t</i>','Ψ<sub>D</sub> = ∫<b>D</b>·d<b>S</b>','<i>I</i><sub>d</sub> = dΨ<sub>D</sub>/d<i>t</i>'],
+  '法拉第定律的多匝形式、位移电流。','ψ 与 Ψ 在量子中表示波函数；看章节。','c9'),
+E('ε','电动势','epsilon electromotive force emf','V','em',
+  '非静电力把单位正电荷绕回路一周所做的功，表征电源/感应电动势。',
+  ['<i>ε</i> = <i>W</i><sub>非静电力</sub>/<i>q</i>','<i>ε</i> = −dΦ/d<i>t</i>','<i>ε</i> = ∮<b>E</b><sub>k</sub>·d<b>l</b>','<i>ε</i><sub>L</sub> = −<i>L</i>d<i>I</i>/d<i>t</i>'],
+  '法拉第电磁感应定律、动生电动势、感生电动势、自感。','ε 也可表示介电常数（ε₀、ε_r）与能量子（ε = hν）；看单位。','c9'),
+E('L','自感系数','L self-inductance','H','em',
+  '线圈中磁链与所通电流的比值，反映线圈产生自感电动势的能力。',
+  ['Ψ = <i>LI</i>','<i>ε</i><sub>L</sub> = −<i>L</i>d<i>I</i>/d<i>t</i>','螺线管 <i>L</i> = μ₀μ<sub>r</sub><i>n</i>²<i>V</i>','<i>W</i><sub>m</sub> = ½<i>LI</i>²'],
+  '自感现象、磁场能量、RL 电路。','L 还表示角动量、声强级、光程、长度——看上下文。','c9'),
+E('M','互感系数','M mutual inductance','H','em',
+  '两线圈中一者电流变化在另一者中产生感应电动势的比例系数。',
+  ['Ψ₂₁ = <i>MI</i>₁','<i>ε</i>₂₁ = −<i>M</i>d<i>I</i>₁/d<i>t</i>','<i>M</i>₁₂ = <i>M</i>₂₁ = <i>M</i>'],
+  '互感现象、变压器原理。','M 也用于力矩、磁化强度、摩尔质量。','c9'),
+E('I_d','位移电流','I_d displacement current','A','em',
+  '变化的电位移通量等效而成的电流，不是电荷的真实移动。',
+  ['<i>I</i><sub>d</sub> = dΨ<sub>D</sub>/d<i>t</i>','真空中 <i>I</i><sub>d</sub> = ε₀ dΦ<sub>E</sub>/d<i>t</i>','∮<b>H</b>·d<b>l</b> = <i>I</i>₀ + <i>I</i><sub>d</sub>'],
+  '位移电流、全电流安培环路定理、麦克斯韦方程组。','位移电流不产生焦耳热；与传导电流共同激发磁场。','c9'),
+E('S','坡印廷矢量','S Poynting vector','W/m²','em',
+  '电磁波的能量流密度矢量，方向即能量传播方向。',
+  ['<b>S</b> = <b>E</b> × <b>H</b>','<i>S</i> = <i>EH</i>','真空平均 <i>I</i> = ½ε₀<i>cE</i>₀²'],
+  '电磁波的能量与能流。','S 也用于熵（J/K）；坡印廷矢量大小单位 W/m²。','c9'),
+E('c','真空光速','c speed of light in vacuum','m/s','em',
+  '真空中电磁波的传播速度，也是自然界的极限速度，c ≈ 3.00×10⁸ m/s。',
+  ['<i>c</i> = 1/√(ε₀μ₀) ≈ 3.00×10⁸ m/s','<i>n</i> = <i>c</i>/<i>v</i>','<i>E</i> = <i>cB</i>（真空中）','<i>c</i> = λν'],
+  '电磁波、折射率、狭义相对论。','介质中光速 v = c/n < c；c 也用于比热容（J/(kg·K)）。','c9'),
+E('τ','时间常数（RL/RC）','tau time constant','s','em',
+  '一阶电路中电流或电压按指数规律变化的特征时间。',
+  ['RL 电路 τ = <i>L</i>/<i>R</i>','RC 电路 τ = <i>RC</i>','<i>i</i> = (<i>ε</i>/<i>R</i>)(1 − e<sup>−<i>t</i>/τ</sup>)'],
+  'RL 电路的暂态过程。','τ = L/R：τ 越大，电流变化越慢。τ 也常表示力矩、切应力、固有时。','c9'),
+
+/* ---------------- 光学 ---------------- */
+E('n','折射率','n refractive index','无量纲','opt',
+  '光在真空中的速度与在介质中的速度之比，n = c/v。',
+  ['<i>n</i> = <i>c</i>/<i>v</i>','<i>n</i>₁sinθ₁ = <i>n</i>₂sinθ₂','λ<sub>n</sub> = λ₀/<i>n</i>','sin<i>i</i><sub>C</sub> = <i>n</i>₂/<i>n</i>₁'],
+  '折射定律、全反射、光程、薄膜干涉。','光从光速大的介质进入光速小的介质，折射角小于入射角（n₁sinθ₁ = n₂sinθ₂）。','c11'),
+E('L','光程','L optical path','m','opt',
+  '光在介质中通过的几何路程与该介质折射率的乘积。',
+  ['<i>L</i> = <i>nr</i>','δ = <i>n</i>₂<i>r</i>₂ − <i>n</i>₁<i>r</i>₁','透镜不引起附加光程差'],
+  '光程、光程差、薄膜干涉、迈克耳孙干涉仪。','光程把不同介质中的路程折算成真空中的路程，以便比较相位。','c11'),
+E('δ','光程差','delta optical path difference','m','opt',
+  '两束相干光的光程之差，是决定干涉明暗的关键量。',
+  ['明纹：δ = ±<i>k</i>λ','暗纹：δ = ±(2<i>k</i>+1)λ/2','薄膜（垂直入射，一表面有半波损失）：δ = 2<i>nd</i> + λ/2','<i>k</i> = 0, 1, 2, …'],
+  '杨氏双缝、薄膜干涉、劈尖、牛顿环。','判断是否有 λ/2 半波损失（光从光疏射向光密介质反射时有）。','c11'),
+E('d','双缝间距 / 光栅常数 / 膜厚','d slit spacing grating constant film thickness','m','opt',
+  '光学中常表示：双缝间距 d、光栅常数 d = a + b、薄膜厚度 d。',
+  ['Δ<i>x</i> = <i>D</i>λ/<i>d</i>（双缝）','<i>d</i> sinθ = <i>k</i>λ（光栅主极大）','δ = 2<i>nd</i> + λ/2（薄膜）'],
+  '双缝干涉、光栅衍射、薄膜干涉。','同一符号在不同公式里含义不同，看题目文字。','c11'),
+E('D','缝屏距离 / 圆孔直径','D slit-screen distance aperture diameter','m','opt',
+  '杨氏双缝中双缝到屏的距离 D；圆孔衍射/分辨本领中圆孔直径 D。',
+  ['Δ<i>x</i> = <i>D</i>λ/<i>d</i>','θ<sub>min</sub> = 1.22λ/<i>D</i>','<i>R</i> = <i>D</i>/(1.22λ)'],
+  '双缝干涉、圆孔衍射与光学仪器分辨本领。','D 也是电位移矢量；看上下文。','c11'),
+E('a','单缝宽度','a single-slit width','m','opt',
+  '单缝衍射中狭缝的宽度。',
+  ['暗纹：<i>a</i> sinθ = <i>k</i>λ（<i>k</i> = ±1, ±2, …）','中央明纹宽 Δ<i>x</i>₀ = 2<i>f</i>λ/<i>a</i>','半角宽 θ₁ ≈ λ/<i>a</i>'],
+  '夫琅禾费单缝衍射（半波带法）。','a 越大，衍射越不明显（中央明纹越窄）。','c11'),
+E('θ','入射角 / 折射角 / 衍射角','theta angle of incidence refraction diffraction','rad','opt',
+  '光学中表示光线与法线（或光栅法线）的夹角、衍射角。',
+  ['<i>n</i>₁sinθ₁ = <i>n</i>₂sinθ₂','<i>a</i> sinθ = <i>k</i>λ（单缝暗纹）','<i>d</i> sinθ = <i>k</i>λ（光栅明纹）','2<i>d</i> sinθ = <i>k</i>λ（布拉格）'],
+  '折射定律、单缝衍射、光栅衍射、X 射线衍射。','θ 也用于角位置；衍射角是衍射光与光栅法线的夹角（不是与光栅面的夹角）。','c11'),
+E('Δx','条纹间距','delta x fringe spacing','m','opt',
+  '干涉（或衍射）条纹在屏上相邻两条明纹（或暗纹）中心的距离。',
+  ['双缝：Δ<i>x</i> = <i>D</i>λ/<i>d</i>','单缝中央明纹宽：Δ<i>x</i>₀ = 2<i>f</i>λ/<i>a</i>','<i>x</i><sub>k</sub> = <i>kD</i>λ/<i>d</i>'],
+  '杨氏双缝干涉、单缝衍射。','双缝条纹等间距；单缝中央明纹是两侧明纹宽度的 2 倍。','c11'),
+E('N','光栅总缝数','N number of slits grating','条','opt',
+  '光栅上透光缝的总数。',
+  ['<i>R</i> = <i>kN</i>（分辨本领）','相邻主极大间有 <i>N</i>−1 个暗纹','<i>d</i> = <i>L</i>/<i>N</i>（L 为光栅宽）'],
+  '光栅衍射、光栅分辨本领。','N 也用于线圈匝数、分子总数；看上下文。','c11'),
+E('R','分辨本领','R resolving power','无量纲','opt',
+  '光学仪器能分辨的最小波长差（或最小角距离）的倒数。',
+  ['<i>R</i> = λ/Δλ = <i>kN</i>（光栅）','θ<sub>min</sub> = 1.22λ/<i>D</i>','<i>R</i> = <i>D</i>/(1.22λ)'],
+  '圆孔衍射与瑞利判据、光栅分辨本领。','R 也用于摩尔气体常量、半径、里德伯常量。','c11'),
+E('i_B','布儒斯特角','i_B Brewster angle','rad 或 °','opt',
+  '反射光为完全线偏振光时的入射角。',
+  ['tan<i>i</i><sub>B</sub> = <i>n</i>₂/<i>n</i>₁','<i>i</i><sub>B</sub> + <i>r</i> = 90°','反射光振动垂直于入射面'],
+  '反射和折射时的偏振、布儒斯特定律。','此时反射光为完全线偏振光；折射光只是部分偏振光。','c11'),
+E('i_C','全反射临界角','i_C critical angle','rad 或 °','opt',
+  '光从光密介质射向光疏介质时发生全反射的最小入射角。',
+  ['sin<i>i</i><sub>C</sub> = <i>n</i>₂/<i>n</i>₁（<i>n</i>₁ > <i>n</i>₂）','<i>i</i> ≥ <i>i</i><sub>C</sub> 时发生全反射'],
+  '全反射、光导纤维。','只有从光密到光疏才发生全反射。','c11'),
+E('α','偏振片透振方向夹角','alpha Malus angle','rad 或 °','opt',
+  '马吕斯定律中入射线偏振光的振动方向与偏振片透振方向的夹角。',
+  ['<i>I</i> = <i>I</i>₀cos²α','自然光过偏振片后 <i>I</i> = ½<i>I</i>₀'],
+  '马吕斯定律、偏振片起偏与检偏。','自然光过第一片要乘 ½；随后偏振光才用 cos²α。','c11'),
+E('f','透镜焦距','f focal length','m','opt',
+  '薄透镜的焦距；也用于单缝衍射中透镜到屏的距离。',
+  ['1/<i>u</i> + 1/<i>v</i> = 1/<i>f</i>','Δ<i>x</i>₀ = 2<i>f</i>λ/<i>a</i>','凸透镜 f > 0，凹透镜 f < 0'],
+  '薄透镜成像、单缝衍射。','f 也用于频率（ν 或 f）；符号约定按课本。','c11'),
+
+/* ---------------- 相对论 ---------------- */
+E('β','相对论速率比 v/c','beta v/c','无量纲','rel',
+  '粒子速度与真空光速之比 β = v/c。',
+  ['β = <i>v</i>/<i>c</i>','γ = 1/√(1 − β²)','<i>v</i>′ = (<i>v</i> − <i>u</i>)/(1 − <i>uv</i>/<i>c</i>²)'],
+  '洛伦兹变换、时间膨胀、长度收缩。','β 也用于角加速度，看章节。','c13'),
+E('γ','洛伦兹因子','gamma Lorentz factor','无量纲','rel',
+  '相对论中反复出现的因子 γ = 1/√(1 − β²) ≥ 1。',
+  ['γ = 1/√(1 − β²)','Δ<i>t</i> = γΔ<i>t</i>₀','<i>L</i> = <i>L</i>₀/γ','<i>m</i> = γ<i>m</i>₀，<i>E</i> = γ<i>m</i>₀<i>c</i>²'],
+  '时间膨胀、长度收缩、相对论质量与能量。','γ 也用于比热容比（热学）；看上下文。','c13'),
+E('Δt₀','固有时间（原时）','proper time','s','rel',
+  '在事件发生地相对静止的参考系中测得两事件的时间间隔。',
+  ['Δ<i>t</i> = γΔ<i>t</i>₀','Δ<i>t</i>₀ 为同一参考系同一地点测得的最短时间'],
+  '时间膨胀（钟慢效应）。','固有时间最短；相对运动的参考系测得时间更长 Δt = γΔt₀。','c13'),
+E('L₀','固有长度（原长）','proper length','m','rel',
+  '物体相对观察者静止时测得的长度。',
+  ['<i>L</i> = <i>L</i>₀/γ','只沿运动方向收缩，横向长度不变'],
+  '长度收缩（尺缩效应）。','固有长度最长；运动参考系测得长度更短 L = L₀/γ。','c13'),
+E('m₀','静质量','m_0 rest mass','kg','rel',
+  '物体相对静止时的质量，是物体本身的属性。',
+  ['<i>m</i> = γ<i>m</i>₀','<i>E</i>₀ = <i>m</i>₀<i>c</i>²','<i>E</i><sub>k</sub> = (γ−1)<i>m</i>₀<i>c</i>²','<i>E</i>² = <i>p</i>²<i>c</i>² + <i>m</i>₀²<i>c</i>⁴'],
+  '相对论质量、质能关系、能量–动量关系。','光子静质量为零；1 u 质量对应 931.5 MeV 能量。','c13'),
+E('E','相对论总能量','E relativistic total energy','J 或 MeV','rel',
+  '物体总能量（静能与动能之和），E = mc²。',
+  ['<i>E</i> = γ<i>m</i>₀<i>c</i>² = <i>mc</i>²','<i>E</i>₀ = <i>m</i>₀<i>c</i>²','<i>E</i><sub>k</sub> = (γ−1)<i>m</i>₀<i>c</i>²','<i>E</i>² = <i>p</i>²<i>c</i>² + <i>m</i>₀²<i>c</i>⁴'],
+  '质能关系、相对论动力学。','E 还是电场强度、内能；看单位（MeV/J 还是 V/m）。','c13'),
+E('E₀','静能','E_0 rest energy','J 或 MeV','rel',
+  '物体静止时具有的能量，E₀ = m₀c²。',
+  ['<i>E</i>₀ = <i>m</i>₀<i>c</i>²','电子静能 0.511 MeV','质子静能 938 MeV','Δ<i>E</i> = Δ<i>m</i>·<i>c</i>²'],
+  '质能关系、质量亏损与核能。','静能很大：1 g 质量对应 9×10¹³ J。','c13'),
+
+/* ---------------- 量子 ---------------- */
+E('h','普朗克常量','h Planck constant','J·s','qm',
+  '量子力学的基本常量，h = 6.63×10⁻³⁴ J·s。',
+  ['<i>h</i> = 6.63×10⁻³⁴ J·s','ε = <i>hν</i>','<i>E</i> = <i>hc</i>/λ','λ = <i>h</i>/<i>p</i>'],
+  '能量子假说、光电效应、康普顿散射、物质波。','常用 hc ≈ 1240 eV·nm 做能量–波长换算。','c14'),
+E('ħ','约化普朗克常量','hbar reduced Planck constant','J·s','qm',
+  'h/2π，角动量量子化与薛定谔方程中常用，ħ = 1.055×10⁻³⁴ J·s。',
+  ['ħ = <i>h</i>/2π','Δ<i>x</i>Δ<i>p<sub>x</sub></i> ≥ ħ/2','<i>L</i> = √(<i>l</i>(<i>l</i>+1))ħ','<i>i</i>ħ ∂Ψ/∂<i>t</i> = <i>Ĥ</i>Ψ'],
+  '不确定关系、角动量量子化、薛定谔方程。','部分教材不确定关系写作 ΔxΔp ≥ ħ；按课本。','c14'),
+E('ε','能量子','epsilon energy quantum','J','qm',
+  '光（电磁辐射）的能量子，ε = hν；光电效应中一个光子把能量交给一个电子。',
+  ['ε = <i>hν</i> = <i>hc</i>/λ','<i>hν</i> = <i>A</i> + <i>E</i><sub>k,max</sub>','<i>E</i> = <i>hν</i>'],
+  '普朗克能量子假说、光电效应。','ε 也用于电动势、介电常数；看单位（J 还是 V）。','c14'),
+E('A','逸出功','A work function','J 或 eV','qm',
+  '电子从金属表面逸出所需的最小能量。',
+  ['<i>hν</i> = <i>A</i> + <i>E</i><sub>k,max</sub>','<i>A</i> = <i>hν</i>₀','红限 λ₀ = <i>hc</i>/<i>A</i>','<i>eU</i>₀ = <i>hν</i> − <i>A</i>'],
+  '光电效应、爱因斯坦光电方程。','A 也是振幅、面积；逸出功常用 eV 表示（1 eV = 1.6×10⁻¹⁹ J）。','c14'),
+E('U₀','截止电压','U_0 stopping voltage','V','qm',
+  '使光电流刚好为零的反向电压；eU₀ 等于光电子的最大初动能。',
+  ['<i>eU</i>₀ = <i>E</i><sub>k,max</sub> = <i>hν</i> − <i>A</i>','<i>U</i>₀ = (<i>h</i>/<i>e</i>)ν − <i>A</i>/<i>e</i>','斜率 = <i>h</i>/<i>e</i>'],
+  '光电效应的实验规律、测定普朗克常量。','U₀ 与光强无关，只与频率有关。','c14'),
+E('λ_C','康普顿波长','lambda_C Compton wavelength','m','qm',
+  '康普顿散射中电子的康普顿波长 λ_C = h/(m_e c) = 2.43×10⁻¹² m。',
+  ['λ<sub>C</sub> = <i>h</i>/(<i>m</i><sub>e</sub><i>c</i>) = 2.43×10⁻¹² m','Δλ = λ<sub>C</sub>(1 − cosφ)','Δλ = 2λ<sub>C</sub> sin²(φ/2)'],
+  '康普顿散射。','λ_C 是电子 Compton 波长；散射角 φ 为光子散射角。','c14'),
+E('Δλ','康普顿波长改变量','delta lambda Compton shift','m','qm',
+  '康普顿散射中散射光波长与入射光波长之差。',
+  ['Δλ = λ′ − λ = 2λ<sub>C</sub> sin²(φ/2)','Δλ = λ<sub>C</sub>(1 − cosφ)','φ = 90° 时 Δλ = 2.43 pm；φ = 180° 时最大 4.85 pm'],
+  '康普顿散射。','Δλ 只与散射角 φ 有关，与入射波长无关。','c14'),
+E('λ₀','红限波长','lambda_0 threshold wavelength','m','qm',
+  '光电效应的红限（截止）波长，低于此波长的光都能产生光电子。',
+  ['λ₀ = <i>hc</i>/<i>A</i>','ν₀ = <i>A</i>/<i>h</i>','λ₀(nm) ≈ 1240/<i>A</i>(eV)'],
+  '光电效应的红限频率。','红限由逸出功决定，与光强无关。','c14'),
+E('Ψ','波函数','Psi wave function','—','qm',
+  '描述微观粒子状态的复值函数 Ψ(r, t)，其模方表示概率密度。',
+  ['<i>i</i>ħ ∂Ψ/∂<i>t</i> = [−(ħ²/2<i>m</i>)∇² + <i>U</i>]Ψ','d<i>P</i> = |Ψ|² d<i>V</i>','∫|Ψ|² d<i>V</i> = 1'],
+  '波函数的统计解释、薛定谔方程。','波函数需满足单值、连续、有限（归一化）；Ψ 也用于磁链/电位移通量。','c14'),
+E('ψ','定态波函数（空间部分）','psi stationary wave function','—','qm',
+  '定态薛定谔方程的解 ψ(r)，与时间无关的部分。',
+  ['<i>Ĥψ</i> = <i>E</i>ψ','ψ<sub>n</sub>(<i>x</i>) = √(2/<i>a</i>) sin(<i>n</i>π<i>x</i>/<i>a</i>)','<i>E</i><sub>n</sub> = <i>n</i>²<i>h</i>²/(8<i>ma</i>²)'],
+  '定态薛定谔方程、一维无限深势阱。','ψ 本身不是可观测的物理量，|ψ|² 才有概率意义。','c14'),
+E('|ψ|²','概率密度','probability density','m⁻³','qm',
+  '单位体积内粒子出现的概率（波函数的模方）。',
+  ['d<i>P</i> = |ψ|² d<i>V</i>','∫|ψ|² d<i>V</i> = 1','电子云：|ψ|² 的分布'],
+  '波恩统计解释、归一化条件。','概率密度不是概率；要在体积上积分才得概率。','c14'),
+E('E_n','能级','E_n energy level','J 或 eV','qm',
+  '量子化能量：氢原子 E_n = −13.6/n² eV；势阱 E_n ∝ n²。',
+  ['氢原子：<i>E</i><sub>n</sub> = −13.6/<i>n</i>² eV','无限深势阱：<i>E</i><sub>n</sub> = <i>n</i>²<i>h</i>²/(8<i>ma</i>²)','跃迁：<i>hν</i> = <i>E</i><sub>n₂</sub> − <i>E</i><sub>n₁</sub>','1/λ = <i>R</i>(1/<i>n</i>₁² − 1/<i>n</i>₂²)'],
+  '玻尔氢原子理论、势阱、光谱跃迁。','n 从 1 开始；氢原子基态 E₁ = −13.6 eV，电离能 13.6 eV。','c14'),
+E('a₀','玻尔半径','a_0 Bohr radius','m','qm',
+  '氢原子基态电子轨道半径，a₀ = 0.529×10⁻¹⁰ m。',
+  ['<i>a</i>₀ = 0.529×10⁻¹⁰ m','<i>r</i><sub>n</sub> = <i>n</i>²<i>a</i>₀','<i>E</i><sub>n</sub> = −13.6/<i>n</i>² eV'],
+  '玻尔氢原子模型、氢原子能级与半径。','注意势阱宽度 a 与玻尔半径 a₀ 不同。','c14'),
+E('n','主量子数','n principal quantum number','无量纲','qm',
+  '决定原子中电子能量（及主要轨道大小）的量子数，n = 1, 2, 3, …。',
+  ['<i>n</i> = 1, 2, 3, …','<i>E</i><sub>n</sub> = −13.6/<i>n</i>² eV','<i>r</i><sub>n</sub> = <i>n</i>²<i>a</i>₀','每壳层最多 2<i>n</i>² 个电子'],
+  '氢原子能级、电子壳层结构、泡利不相容原理。','n 也用于分子数密度、折射率；看上下文。','c14'),
+E('l','角量子数','l orbital angular momentum quantum number','无量纲','qm',
+  '决定电子轨道角动量大小的量子数，l = 0, 1, …, n−1。',
+  ['<i>l</i> = 0, 1, …, <i>n</i> − 1','<i>L</i> = √(<i>l</i>(<i>l</i>+1))ħ','s、p、d、f 对应 l = 0,1,2,3'],
+  '量子力学氢原子、电子壳层结构。','l 决定角动量大小，不单独决定能量（多电子原子中与 n 共同决定）。','c14'),
+E('m_l','磁量子数（轨道）','m_l magnetic quantum number','无量纲','qm',
+  '决定电子轨道角动量在 z 轴方向取值的量子数，m_l = 0, ±1, …, ±l。',
+  ['<i>m</i><sub>l</sub> = 0, ±1, …, ±<i>l</i>','<i>L<sub>z</sub></i> = <i>m</i><sub>l</sub>ħ','给定 l 有 (2l+1) 个取值'],
+  '角动量空间取向量子化（斯特恩–盖拉赫实验）。','m_l 是轨道磁量子数，与自旋磁量子数 m_s 区分。','c14'),
+E('m_s','自旋磁量子数','m_s spin magnetic quantum number','无量纲','qm',
+  '决定电子自旋角动量在 z 轴方向取值的量子数，m_s = ±½。',
+  ['<i>m</i><sub>s</sub> = ±½','<i>S<sub>z</sub></i> = <i>m</i><sub>s</sub>ħ','同一轨道最多容纳 2 个电子（自旋相反）'],
+  '电子自旋、泡利不相容原理。','自旋是电子固有属性，不能理解为自转。','c14'),
+E('s','自旋量子数','s spin quantum number','无量纲','qm',
+  '决定电子自旋角动量大小的量子数，对电子 s = ½。',
+  ['<i>s</i> = ½','<i>S</i> = √(<i>s</i>(<i>s</i>+1))ħ = (√3/2)ħ','<i>S<sub>z</sub></i> = <i>m</i><sub>s</sub>ħ'],
+  '电子自旋（斯特恩–盖拉赫实验、碱金属双线）。','s 也用于路程、秒；看上下文。','c14'),
+E('L','角动量（量子力学）','L orbital angular momentum quantum','kg·m²/s','qm',
+  '原子中电子的轨道角动量，大小取量子化值。',
+  ['<i>L</i> = √(<i>l</i>(<i>l</i>+1))ħ','<i>L<sub>z</sub></i> = <i>m</i><sub>l</sub>ħ','玻尔：<i>L</i> = <i>n</i>ħ'],
+  '角动量量子化、空间取向量子化。','量子力学结果的 L 大小不等于旧量子论 nħ；L 也用于角动量、声强级、自感、光程。','c14'),
+E('R','里德伯常量','R Rydberg constant','m⁻¹','qm',
+  '氢原子光谱公式中的常量，R = 1.097×10⁷ m⁻¹。',
+  ['1/λ = <i>R</i>(1/<i>n</i>₁² − 1/<i>n</i>₂²)','<i>n</i>₂ > <i>n</i>₁，<i>R</i> = 1.097×10⁷ m⁻¹','<i>E</i><sub>n</sub> = −<i>hcR</i>/<i>n</i>² = −13.6/<i>n</i>² eV'],
+  '氢原子光谱、玻尔理论。','赖曼系 n₁=1（紫外）、巴尔末系 n₁=2（可见）、帕邢系 n₁=3（红外）。','c14'),
+E('σ','斯特藩–玻耳兹曼常量','sigma Stefan-Boltzmann constant','W/(m²·K⁴)','qm',
+  '黑体总辐射出射度 M = σT⁴ 中的常量，σ = 5.67×10⁻⁸ W/(m²·K⁴)。',
+  ['<i>M</i> = σ<i>T</i>⁴','σ = 5.67×10⁻⁸ W/(m²·K⁴)','<i>M</i> = ∫<i>M</i><sub>λ</sub> dλ'],
+  '黑体辐射、斯特藩–玻耳兹曼定律。','σ 也用于面电荷密度、正应力；看上下文。','c14'),
+E('b','维恩位移常量','b Wien displacement constant','m·K','qm',
+  '黑体单色辐出度峰值波长与温度成反比的常量，b = 2.898×10⁻³ m·K。',
+  ['λ<sub>m</sub><i>T</i> = <i>b</i> = 2.898×10⁻³ m·K','λ<sub>m</sub> = <i>b</i>/<i>T</i>','太阳 λ<sub>m</sub> ≈ 500 nm → T ≈ 5800 K'],
+  '黑体辐射、维恩位移定律。','温度越高，峰值波长越短（炉火由暗红到黄白）。','c14'),
+E('Δx, Δp','位置不确定度、动量不确定度','uncertainty position momentum','m，kg·m/s','qm',
+  '微观粒子位置与动量不能同时精确确定的量度。',
+  ['Δ<i>x</i>·Δ<i>p<sub>x</sub></i> ≥ ħ/2','Δ<i>E</i>·Δ<i>t</i> ≥ ħ/2','Δ<i>p</i> = <i>m</i>Δ<i>v</i>（非相对论）'],
+  '海森堡不确定关系（测不准原理）。','这是微观粒子的固有属性，不是仪器误差；部分教材写成 ΔxΔp ≥ ħ。','c14'),
+
+/* ---------------- 数学符号 ---------------- */
+E('Δ','变化量（增量）','Delta difference increment','—','math',
+  '某一物理量末值减初值（有限变化量），是过程前后的差值。',
+  ['Δ<i>x</i> = <i>x</i>₂ − <i>x</i>₁','Δ<i>E</i> = <i>E</i>₂ − <i>E</i>₁','Δ<i>v</i> = <i>v</i>₂ − <i>v</i>₁'],
+  '所有章节：位移、内能变化、速度增量等。','Δ 表示有限差，d 表示无限小微分，二者不同但 Δ 很小时 Δ ≈ d。','math'),
+E('d','微分符号','d differential','—','math',
+  '表示无限小变化或求导运算的符号。',
+  ['d<i>v</i> = <i>a</i> d<i>t</i>','d<i>W</i> = <b>F</b>·d<b>r</b>','d<i>y</i>/d<i>x</i> = <i>f</i>′(<i>x</i>)','d<i>S</i> = đ<i>Q</i>/<i>T</i>（可逆）'],
+  '微积分基本运算：导数、积分、微分方程。','d 不能单独理解为"微小量相除"；đQ 表示不完整微分（过程量）。','math'),
+E('∂','偏导数','partial derivative','—','math',
+  '多元函数对某一个变量求导时，其余变量视为常数的导数。',
+  ['∂<i>f</i>/∂<i>x</i>','<i>E</i> = −∂<i>V</i>/∂<i>x</i>','<i>v</i> = ∂<i>y</i>/∂<i>t</i>（波函数）','d<i>z</i> = (∂<i>z</i>/∂<i>x</i>)d<i>x</i> + (∂<i>z</i>/∂<i>y</i>)d<i>y</i>'],
+  '波函数、热力学函数、场论、偏导数与全微分。','∂ 用于多元函数；一元函数用 d。','math'),
+E('∇','梯度算子（Nabla）','nabla grad','—','math',
+  '矢量微分算子 ∇ = (∂/∂x, ∂/∂y, ∂/∂z)，作用在标量上得梯度，点乘矢量得散度，叉乘矢量得旋度。',
+  ['∇<i>f</i> = (∂<i>f</i>/∂<i>x</i>, ∂<i>f</i>/∂<i>y</i>, ∂<i>f</i>/∂<i>z</i>)','<b>E</b> = −∇<i>V</i>','∇·<b>A</b> = ∂<i>A<sub>x</sub></i>/∂<i>x</i> + ∂<i>A<sub>y</sub></i>/∂<i>y</i> + ∂<i>A<sub>z</sub></i>/∂<i>z</i>','∇×<b>A</b>（旋度）'],
+  '电磁场的微分形式：E = −∇V、∇·D = ρ、∇×E = −∂B/∂t。','梯度方向为标量增长最快的方向；E = −∇V 的负号表示 E 指向电势降低方向。','math'),
+E('∇²','拉普拉斯算子','Laplacian','—','math',
+  '二阶微分算子 ∇² = ∂²/∂x² + ∂²/∂y² + ∂²/∂z²。',
+  ['∇²<i>f</i> = ∂²<i>f</i>/∂<i>x</i>² + ∂²<i>f</i>/∂<i>y</i>² + ∂²<i>f</i>/∂<i>z</i>²','波动方程：∂²<i>y</i>/∂<i>x</i>² = (1/<i>u</i>²)∂²<i>y</i>/∂<i>t</i>²','薛定谔方程中的 −(ħ²/2m)∇²','拉普拉斯方程：∇²<i>V</i> = 0'],
+  '波动方程、薛定谔方程、静电场边值问题。','∇² 是标量算子；∇·(∇f) = ∇²f。','math'),
+E('∫','积分号','integral','—','math',
+  '表示求和（连续累积）的运算符号；不定积分求原函数，定积分求累积量。',
+  ['∫<i>f</i>(<i>x</i>) d<i>x</i> = <i>F</i>(<i>x</i>) + <i>C</i>','∫<sub>a</sub><sup>b</sup><i>f</i> d<i>x</i> = <i>F</i>(<i>b</i>) − <i>F</i>(<i>a</i>)','<i>W</i> = ∫<b>F</b>·d<b>r</b>','<i>q</i> = ∫<i>I</i> d<i>t</i>'],
+  '变力做功、冲量、电荷累积、概率归一化——贯穿全书的累积量运算。','不定积分别忘 + C；定积分是数；换元要换限。','math'),
+E('∮','闭合路径（闭合曲面）积分','closed line surface integral','—','math',
+  '沿闭合曲线或闭合曲面的积分，用来表示环流或闭合面通量。',
+  ['∮<b>E</b>·d<b>l</b> = 0（静电场环路定理）','∮<b>B</b>·d<b>l</b> = μ₀Σ<i>I</i>','∮<b>E</b>·d<b>S</b> = <i>q</i><sub>内</sub>/ε₀','∮<b>D</b>·d<b>S</b> = <i>q</i>₀<sub>内</sub>'],
+  '高斯定理、安培环路定理、法拉第定律、麦克斯韦方程组。','∮ 不是"一维积分"：dS 时为闭合曲面积分，dl 时为闭合路径积分。','math'),
+E('Σ','求和号','Sigma summation','—','math',
+  '对离散项求和的符号，写在下方的指标取遍所有可能值。',
+  ['Σ<i>m<sub>i</sub>r<sub>i</sub></i>²（转动惯量）','Σ<b>F</b><sub>外</sub> = 0（平衡/守恒条件）','∮<b>B</b>·d<b>l</b> = μ₀Σ<i>I</i>','<i>x</i><sub>C</sub> = Σ<i>m<sub>i</sub>x<sub>i</sub></i>/Σ<i>m<sub>i</sub></i>'],
+  '离散求和：质心、转动惯量、安培环路定理、能量均分。','Σ 是离散求和；∫ 是连续求和（微元叠加）。','math'),
+E('∝','正比于','proportional to','—','math',
+  '表示两个物理量成正比（比值恒定，可能差一个常数因子）。',
+  ['<i>I</i> ∝ 1/<i>r</i>²（球面波）','<i>T</i> = 2π√(<i>l</i>/<i>g</i>) ⟹ <i>T</i> ∝ √<i>l</i>','<i>E</i><sub>k,max</sub> ∝ ν − ν₀'],
+  '用比例关系快速判断变化趋势（如 I 随距离衰减、T 随摆长增大）。','∝ 不是 "="；比例系数需由公式给出。','math'),
+E('≈','约等于','approximately equal','—','math',
+  '用于近似计算或小角近似时的近似相等符号。',
+  ['sinθ ≈ θ（θ 很小时，弧度）','(1 + <i>x</i>)<sup>n</sup> ≈ 1 + <i>nx</i>（|<i>x</i>| ≪ 1）','e<sup>−<i>μx</i></sup> ≈ 1 − μ<i>x</i>'],
+  '小角近似（单摆）、低速近似（相对论）、泰勒展开近似。','只有小量条件满足时才能用，否则误差很大。','math'),
+E('×','叉乘（矢量积）','cross product vector product','—','math',
+  '两个矢量的乘积，结果仍是矢量；大小 |A×B| = AB sinθ，方向用右手螺旋定则。',
+  ['<b>L</b> = <b>r</b> × <b>p</b>','<b>M</b> = <b>r</b> × <b>F</b>','<b>F</b> = <i>q</i><b>v</b> × <b>B</b>','<b>S</b> = <b>E</b> × <b>H</b>'],
+  '角动量、力矩、洛伦兹力、安培力、坡印廷矢量。','叉乘不可交换：A×B = −B×A；结果垂直于两矢量。','math'),
+E('·','点乘（标量积）','dot product scalar product','—','math',
+  '两个矢量的乘积，结果是标量；A·B = AB cosθ。',
+  ['<i>W</i> = ∫<b>F</b>·d<b>r</b>','Φ = ∫<b>B</b>·d<b>S</b>','<i>P</i> = <b>F</b>·<b>v</b>','<i>E</i><sub>p</sub> = −<b>p</b>·<b>E</b>'],
+  '功、通量、功率、势能——所有"投影相乘"的场合。','点乘满足交换律；只有沿位移/面法线方向的分量有贡献。','math'),
+E('∞','无穷大（无限）','infinity','—','math',
+  '表示无限远或无限大，常用于积分上下限、电势零点、极限。',
+  ['∫<sub>0</sub><sup>∞</sup> e<sup>−<i>ax</i></sup> d<i>x</i> = 1/<i>a</i>','∫<sub>0</sub><sup>∞</sup> <i>x</i>²e<sup>−<i>ax</i>²</sup> d<i>x</i> = √π/(4<i>a</i><sup>3/2</sup>)','电势零点：<i>V</i><sub>∞</sub> = 0'],
+  '广义积分、高斯积分、电势零点选取。','无限大带电体（无限长直线、无限大平面）不能取无穷远为电势零点。','math'),
+E('đ','不完全微分（过程量）','d-bar inexact differential','—','math',
+  '表示微小过程量（如微小热量、微小功），它不等于某个状态函数的全微分。',
+  ['đ<i>Q</i> = d<i>E</i> + đ<i>W</i>（第一定律）','d<i>S</i> = đ<i>Q</i><sub>可逆</sub>/<i>T</i>','∮đ<i>Q</i>/<i>T</i> = 0（可逆循环）'],
+  '热力学第一定律、熵的定义。','热量 Q 与功 W 是过程量，所以写 đQ、đW 而不写 dQ、dW（数学上不严格时也写 dQ）。','c6')
+];
+</script>
+
+<script>
+/* ============================================================
+   交互逻辑
+   ============================================================ */
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var qEl=$('q'), clearEl=$('clear'), catsEl=$('cats'), hotEl=$('hot'), metaEl=$('meta');
+  var listEl=$('list'), detailEl=$('detail'), browseEl=$('browseBody');
+  var activeCat='all', activeIdx=-1, currentRes=[];
+
+  function norm(s){
+    return String(s).normalize('NFKC').toLowerCase().replace(/[\s\\{}_$]/g,'').trim();
+  }
+  var HOT=['λ','ω','μ₀','ε₀','ħ','Φ','ψ','γ','η','∇'];
+
+  /* 预计算搜索文本 */
+  SYMBOLS.forEach(function(e,i){
+    e._i=i; e._symN=norm(e.sym); e._nameN=norm(e.name);
+    e._py=norm(e.py||'').split(/[,;\/]+/).join(' ').split(' ').filter(Boolean);
+    e._all=norm(e.sym+' '+e.name+' '+e.py+' '+e.def+' '+e.fs.join(' '));
+  });
+
+  function score(e,q,raw){
+    if(!q) return 1;
+    var best=0;
+    if(q===e._symN) best=100;
+    if(e._py.indexOf(q)>=0) best=Math.max(best,95);
+    if(q.length>=2){
+      e._py.forEach(function(a){ if(a.indexOf(q)===0) best=Math.max(best,82); else if(a.indexOf(q)>=0) best=Math.max(best,66); });
+      if(e._symN.indexOf(q)===0) best=Math.max(best,84);
+      if(e._nameN.indexOf(q)>=0) best=Math.max(best,60);
+      if(best===0 && e._all.indexOf(q)>=0) best=26;
+    }else{
+      if(e._nameN===q || e._nameN.indexOf(q)===0) best=Math.max(best,72);
+      if(e._symN!==q && e._symN.indexOf(q)>=0) best=Math.max(best,42);
+    }
+    /* 输入中含大写字母时，大小写完全一致的符号优先（如 I 排在 i 前面） */
+    if(best>0 && raw && /[A-Z]/.test(raw) && e.sym.indexOf(raw)===0) best+=6;
+    return best;
+  }
+
+  function catName(k){ return CATS[k] ? CATS[k][0] : k; }
+  function catColor(k){ return CATS[k] ? CATS[k][1] : '#8fa3c4'; }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  /* ---------- 顶部筛选分类 ---------- */
+  function renderCats(){
+    var html='<button type="button" class="chip'+(activeCat==='all'?' on':'')+'" data-cat="all">全部</button>';
+    for(var k in CATS){ if(!CATS.hasOwnProperty(k)) continue; html+='<button type="button" class="chip'+(activeCat===k?' on':'')+'" data-cat="'+k+'">'+CATS[k][0]+'</button>'; }
+    catsEl.innerHTML=html;
+  }
+  catsEl.addEventListener('click', function(ev){
+    var b=ev.target.closest ? ev.target.closest('.chip') : null; if(!b) return;
+    activeCat=b.getAttribute('data-cat');
+    renderCats(); search();
+  });
+
+  function renderHot(){
+    var html='';
+    HOT.forEach(function(s){ html+='<button type="button" class="chip sym" data-hot="'+esc(s)+'">'+esc(s)+'</button>'; });
+    hotEl.innerHTML=html;
+  }
+  hotEl.addEventListener('click', function(ev){
+    var b=ev.target.closest ? ev.target.closest('.chip') : null; if(!b) return;
+    qEl.value=b.getAttribute('data-hot'); activeCat='all'; renderCats(); search();
+    qEl.focus();
+  });
+
+  /* ---------- 列表 ---------- */
+  function renderList(res){
+    if(!res.length){ listEl.innerHTML=''; return; }
+    var html='<div class="list-head">找到 '+res.length+' 个相关条目'+(qEl.value.trim()?'（按匹配度排序）':'')+'，点击查看详情：</div><div class="items">';
+    res.forEach(function(it){
+      var e=it.e;
+      html+='<button type="button" class="item'+(e._i===activeIdx?' on':'')+'" data-i="'+e._i+'">'
+        +'<span class="isym">'+esc(e.sym)+'</span>'
+        +'<span class="iname">'+esc(e.name)+'</span>'
+        +'<span class="icat" style="background:'+catColor(e.cat)+'">'+esc(catName(e.cat))+'</span></button>';
+    });
+    html+='</div>';
+    listEl.innerHTML=html;
+  }
+  listEl.addEventListener('click', function(ev){
+    var b=ev.target.closest ? ev.target.closest('.item') : null; if(!b) return;
+    openDetail(SYMBOLS[parseInt(b.getAttribute('data-i'),10)], true);
+  });
+
+  /* ---------- 详情 ---------- */
+  function detailHTML(e){
+    var fs=e.fs.map(function(f){ return '<div class="fline">'+f+'</div>'; }).join('');
+    return '<div class="card detail">'
+      +'<div class="dhead">'
+      +'<div class="dsym'+(e.sym.length>5?' long':'')+'">'+esc(e.sym)+'</div>'
+      +'<div class="dinfo"><div class="dname">'+esc(e.name)+'</div>'
+      +'<div class="dmeta"><span class="badgecat" style="background:'+catColor(e.cat)+'">'+esc(catName(e.cat))+'</span>'
+      +(e.unit && e.unit!=='—' ? '单位：'+esc(e.unit)+' · ' : '')+esc(CH[e.ch]||'')+'</div></div></div>'
+      +'<div class="block"><div class="blab">它代表什么</div><p class="ddef">'+e.def+'</p></div>'
+      +'<div class="block"><div class="blab">相关公式</div><div class="flist">'+fs+'</div></div>'
+      +'<div class="block"><div class="blab">知识点定位</div><p class="dpt">'+e.pt+'</p></div>'
+      +(e.note ? '<div class="tip">'+e.note+'</div>' : '')
+      +'<div class="dlink"><a href="./大学物理-重要知识点与公式速查.html#'+e.ch+'" target="_blank">在速查手册中查看：'+esc(CH[e.ch]||'')+' →</a></div>'
+      +'</div>';
+  }
+  function openDetail(e, scroll){
+    activeIdx=e._i;
+    detailEl.innerHTML=detailHTML(e);
+    var items=listEl.querySelectorAll('.item');
+    for(var i=0;i<items.length;i++) items[i].classList.toggle('on', parseInt(items[i].getAttribute('data-i'),10)===e._i);
+    if(scroll){
+      var t=detailEl.firstChild; if(t && t.scrollIntoView) t.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }
+  function welcome(){
+    activeIdx=-1;
+    detailEl.innerHTML='<div class="card welcome"><h3>怎么用 <small>三步找到你想要的符号</small></h3>'
+      +'<p>在上面的输入框里输入任意一种：</p><ul>'
+      +'<li><b>符号本身</b>：λ、ω、μ₀、ε₀、ħ、∇、Φ、ψ、∮</li>'
+      +'<li><b>中文名称</b>：角速度、角动量、电场强度、熵、康普顿波长</li>'
+      +'<li><b>英文名</b>：omega、lambda、entropy、momentum</li></ul>'
+      +'<p style="margin-top:8px">结果会同时给出：<b>符号代表什么</b>、<b>相关公式</b>、<b>知识点定位</b>（并可直接跳到手册对应章节）。'
+      +'同一个符号有多种含义时会并列列出（例如 I 可以是冲量、电流、转动惯量、波强），点一下即可切换。</p></div>';
+  }
+
+  /* ---------- 搜索主流程 ---------- */
+  function search(){
+    var raw=qEl.value.trim();
+    var q=norm(raw);
+    if(!q && activeCat==='all'){ listEl.innerHTML=''; welcome(); metaEl.textContent='已收录 '+SYMBOLS.length+' 条符号释义，覆盖 14 个模块 + 数学符号。输入符号或名称开始查询。'; return; }
+
+    var res=[];
+    SYMBOLS.forEach(function(e){
+      if(activeCat!=='all' && e.cat!==activeCat) return;
+      var sc=score(e,q,raw);
+      if(sc>0) res.push({e:e, sc:sc, i:e._i});
+    });
+    res.sort(function(a,b){ return b.sc-a.sc || a.i-b.i; });
+    currentRes=res;
+
+    if(!res.length){
+      listEl.innerHTML='';
+      detailEl.innerHTML='<div class="card"><div class="empty">没有找到与「<b>'+esc(raw)+'</b>」匹配的符号。<br>试试：中文名（如 角速度）、英文名（如 omega），或直接输入符号（如 λ）。<br>也可以点上方"全部"清除模块筛选后再试。</div></div>';
+      metaEl.textContent='已收录 '+SYMBOLS.length+' 条符号释义。';
+      return;
+    }
+    renderList(res);
+    var top = res[0].e;
+    if(activeIdx>=0){
+      for(var i=0;i<res.length;i++){ if(res[i].e._i===activeIdx){ top=res[i].e; break; } }
+    }
+    openDetail(top, false);
+    metaEl.textContent = q ? ('关键词「'+raw+'」匹配到 '+res.length+' 条；已显示最相关的结果。') : ('「'+catName(activeCat)+'」共 '+res.length+' 条。');
+  }
+
+  /* ---------- 总览 ---------- */
+  function renderBrowse(){
+    var html='';
+    for(var k in CATS){
+      if(!CATS.hasOwnProperty(k)) continue;
+      var list=SYMBOLS.filter(function(e){ return e.cat===k; });
+      if(!list.length) continue;
+      html+='<div class="bgroup"><div class="bhead"><span style="color:'+CATS[k][1]+'">'+CATS[k][0]+'</span><span class="cnt">'+list.length+' 个</span></div><div class="bpills">';
+      list.forEach(function(e){
+        html+='<button type="button" class="pill" data-i="'+e._i+'"><span class="ps">'+esc(e.sym)+'</span><span class="pn">'+esc(e.name)+'</span></button>';
+      });
+      html+='</div></div>';
+    }
+    browseEl.innerHTML=html;
+  }
+  browseEl.addEventListener('click', function(ev){
+    var b=ev.target.closest ? ev.target.closest('.pill') : null; if(!b) return;
+    var idx=parseInt(b.getAttribute('data-i'),10);
+    activeCat='all'; renderCats();
+    // 把该符号放进列表并打开
+    qEl.value = SYMBOLS[idx].sym;
+    search();
+    var t=detailEl.firstChild; if(t && t.scrollIntoView) t.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  /* ---------- 事件 ---------- */
+  qEl.addEventListener('input', search);
+  qEl.addEventListener('keydown', function(e){ if(e.key==='Enter'){ search(); } });
+  clearEl.addEventListener('click', function(){ qEl.value=''; activeCat='all'; renderCats(); search(); qEl.focus(); });
+
+  renderCats(); renderHot(); renderBrowse(); welcome();
+  metaEl.textContent='已收录 '+SYMBOLS.length+' 条符号释义，覆盖 14 个模块 + 数学符号。输入符号或名称开始查询。';
+})();
+</script>
+</body>
+</html>

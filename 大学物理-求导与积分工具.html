@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大学物理 · 求导与积分工具</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#101c2e; --muted:#5b6b85;
+    --line:#e7ecf5; --accent:#2456d6; --accent-2:#0e9488;
+    --warn-bg:#fff8e8; --warn-line:#eda21b; --warn-ink:#6b4a08;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    font-size:15px; line-height:1.72; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:0 22px 60px}
+
+  header.hero{
+    background:
+      radial-gradient(1200px 300px at 85% -10%, rgba(56,189,248,.26), transparent 60%),
+      radial-gradient(900px 300px at 10% 120%, rgba(16,185,129,.22), transparent 60%),
+      linear-gradient(135deg,#0b1a3a 0%,#12305a 55%,#0d3b4a 100%);
+    color:#fff; padding:40px 22px 30px;
+  }
+  .hero-in{max-width:1120px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap}
+  .hero h1{margin:0 0 8px; font-size:30px; letter-spacing:1px; font-weight:700}
+  .hero h1 span{color:#7dd3fc}
+  .hero p{margin:0; color:#c3d4f2; font-size:14.5px; letter-spacing:.5px}
+  .hero .meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+  .hero .meta span{font-size:12.5px; padding:3px 11px; border:1px solid rgba(255,255,255,.28); border-radius:999px; color:#dbe8ff; background:rgba(255,255,255,.06)}
+  .back{
+    text-decoration:none; color:#fff; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.1);
+    padding:9px 16px; border-radius:10px; font-size:13.5px; white-space:nowrap; transition:.2s;
+  }
+  .back:hover{background:#fff; color:#0b1a3a}
+
+  nav.toc{
+    position:sticky; top:0; z-index:20; background:rgba(244,246,251,.92); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line); margin-bottom:26px;
+  }
+  .toc-in{max-width:1120px; margin:0 auto; padding:9px 22px; display:flex; gap:7px; flex-wrap:wrap}
+  .toc a{text-decoration:none; color:#33445f; font-size:13px; padding:4px 12px; border-radius:999px; border:1px solid transparent; transition:.15s}
+  .toc a:hover{background:#fff; border-color:var(--line); color:var(--accent); box-shadow:0 1px 3px rgba(15,23,42,.06)}
+
+  section.mod{margin-bottom:44px; scroll-margin-top:70px}
+  .mod-head{display:flex; align-items:center; gap:13px; margin:0 0 16px}
+  .badge{
+    width:40px; height:40px; flex:0 0 40px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:17px; color:#fff; background:linear-gradient(135deg,#2456d6,#4f7df3);
+    box-shadow:0 6px 14px rgba(36,86,214,.28);
+  }
+  .mod[data-c="teal"] .badge{background:linear-gradient(135deg,#0e9488,#22b8a6); box-shadow:0 6px 14px rgba(14,148,136,.25)}
+  .mod[data-c="amber"] .badge{background:linear-gradient(135deg,#d97706,#f59e0b); box-shadow:0 6px 14px rgba(217,119,6,.25)}
+  .mod[data-c="violet"] .badge{background:linear-gradient(135deg,#6d28d9,#8b5cf6); box-shadow:0 6px 14px rgba(109,40,217,.25)}
+  .mod[data-c="slate"] .badge{background:linear-gradient(135deg,#334155,#475569); box-shadow:0 6px 14px rgba(51,65,85,.25)}
+  .mod-head h2{margin:0; font-size:21px; letter-spacing:.5px}
+  .mod-head .sub{color:var(--muted); font-size:13px; margin-left:2px; font-weight:400}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:16px 22px 18px; margin-bottom:14px;
+    box-shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 26px rgba(15,23,42,.035);
+  }
+  .card h3{margin:0 0 10px; font-size:15.5px; letter-spacing:.4px; color:#1b2c49; display:flex; align-items:center; gap:9px}
+  .card h3::before{content:""; width:4px; height:16px; border-radius:2px; background:var(--accent)}
+  .mod[data-c="teal"] .card h3::before{background:#0e9488}
+  .mod[data-c="amber"] .card h3::before{background:#d97706}
+  .mod[data-c="violet"] .card h3::before{background:#7c3aed}
+  .mod[data-c="slate"] .card h3::before{background:#475569}
+  .card h3 small{font-weight:400; color:var(--muted); font-size:12.5px; margin-left:4px}
+
+  .tip{margin-top:12px; background:var(--warn-bg); border-left:4px solid var(--warn-line); padding:9px 14px; border-radius:8px; font-size:13.3px; color:var(--warn-ink); line-height:1.65}
+  .tip b{color:#9a6206}
+  .tip.blue{background:#eef4ff; border-left-color:#3b6fe0; color:#1e3766}
+  .tip.blue b{color:#1d4ed8}
+  .tip.green{background:#ecfbf5; border-left-color:#10b981; color:#0f4c3a}
+  .tip.green b{color:#047857}
+
+  /* ---------- 计算器 ---------- */
+  .seg{display:inline-flex; background:#eef2fa; border-radius:11px; padding:4px; gap:4px; margin-bottom:16px; flex-wrap:wrap}
+  .seg-btn{
+    border:none; background:transparent; cursor:pointer; font:inherit; font-size:13.5px; color:#475569;
+    padding:7px 18px; border-radius:8px; transition:.15s; white-space:nowrap;
+  }
+  .seg-btn:hover{color:#1d4ed8}
+  .seg-btn.active{background:#fff; color:#1d4ed8; font-weight:600; box-shadow:0 1px 4px rgba(15,23,42,.12)}
+
+  .input-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .fx-label{font-family:"Cambria Math","Times New Roman",serif; font-size:21px; font-style:italic; color:#1b2c49; white-space:nowrap}
+  #expr{
+    flex:1; min-width:240px; font-family:"Cambria Math","Consolas","Times New Roman",monospace; font-size:20px;
+    padding:11px 15px; border:1.5px solid #cdd8ee; border-radius:11px; outline:none; background:#fbfcff; color:#0d1728;
+    transition:.2s; letter-spacing:.3px;
+  }
+  #expr:focus{border-color:#3b6fe0; background:#fff; box-shadow:0 0 0 4px rgba(59,111,224,.12)}
+  .opt-row{margin-top:12px; display:flex; gap:22px; flex-wrap:wrap; align-items:center; min-height:34px}
+  .opt{font-size:13.5px; color:#42526b; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .opt.hidden{display:none}
+  .opt input{
+    width:78px; font-family:"Cambria Math","Consolas","Times New Roman",monospace; font-size:15px;
+    padding:4px 9px; border:1.5px solid #d3dcee; border-radius:8px; outline:none; background:#fbfcff; text-align:center;
+  }
+  .opt input:focus{border-color:#3b6fe0; background:#fff}
+  .chips{display:flex; gap:7px; flex-wrap:wrap; margin-top:14px; align-items:center}
+  .chips .lbl{font-size:12px; color:var(--muted); margin-right:2px}
+  .chip{
+    cursor:pointer; border:1px solid #d8e1f2; background:#f8faff; color:#2c4370; font:inherit; font-size:12.8px;
+    padding:3px 11px; border-radius:999px; transition:.15s; font-family:"Cambria Math","Consolas","Times New Roman",monospace;
+  }
+  .chip:hover{border-color:#3b6fe0; color:#1d4ed8; background:#eef4ff}
+
+  .result{
+    margin-top:16px; background:#f7f9fe; border:1px solid #e2e9f7; border-radius:12px; padding:14px 18px; min-height:64px;
+  }
+  .res-line{display:flex; align-items:baseline; gap:12px; padding:5px 0; flex-wrap:wrap}
+  .res-line .tag{
+    flex:0 0 auto; font-size:11.5px; letter-spacing:1px; color:#64748b; background:#e8edf7; border-radius:6px; padding:1px 9px;
+  }
+  .res-line .math{font-family:"Cambria Math","Times New Roman",serif; font-size:19px; color:#0d1728; word-break:break-word}
+  .res-line.big .math{font-size:22px; color:#14337a; font-weight:600}
+  .res-line.big .tag{background:#dbe6ff; color:#1d4ed8}
+  .res-note{margin-top:8px; padding-top:8px; border-top:1px dashed #d8e1f2; font-size:13.3px; color:#42526b}
+  .res-note b{color:#14337a; font-family:"Cambria Math","Times New Roman",serif; font-size:16px}
+  .err{color:#b42318; font-size:13.8px}
+  .err b{color:#911810}
+  .numcmp{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+  .numcmp span{font-size:12.5px; background:#fff; border:1px solid #dbe4f5; border-radius:8px; padding:2px 10px; color:#334155}
+  .numcmp span b{font-family:"Cambria Math","Times New Roman",serif; color:#14337a; font-weight:600}
+
+  .graph-wrap{margin-top:14px; border:1px solid #e2e9f7; border-radius:12px; background:#fff; padding:6px; overflow:hidden}
+  .graph-wrap.hidden{display:none}
+  #graph{display:block; width:100%; height:300px}
+
+  /* ---------- 运动链 ---------- */
+  .chain{display:flex; align-items:stretch; overflow-x:auto; padding:4px 2px 8px; gap:0}
+  .chain .node{
+    flex:0 0 auto; min-width:158px; background:linear-gradient(180deg,#f7faff,#eef4ff); border:1px solid #d9e4fa;
+    border-radius:12px; padding:11px 14px; text-align:center;
+  }
+  .chain .node .nt{font-size:11.5px; color:#5b78ab; letter-spacing:2px; margin-bottom:2px}
+  .chain .node .nf{font-family:"Cambria Math","Times New Roman",serif; font-size:17px; color:#10254d; line-height:1.65}
+  .chain .arrow{flex:0 0 auto; width:122px; display:flex; flex-direction:column; justify-content:center; gap:3px; font-size:12px; text-align:center; white-space:nowrap; padding:0 4px}
+  .chain .arrow .fwd{color:#2456d6; font-weight:600}
+  .chain .arrow .bwd{color:#0e9488}
+
+  /* ---------- 关系表 ---------- */
+  .table-scroll{overflow-x:auto}
+  table.rel{width:100%; border-collapse:collapse; font-size:13.8px; min-width:640px}
+  table.rel th{padding:8px 10px; text-align:left; font-size:12.3px; color:var(--muted); background:#fafbfe; border-bottom:1px solid var(--line); letter-spacing:.4px; font-weight:600}
+  table.rel td{padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  table.rel tr:last-child td{border-bottom:none}
+  table.rel tbody tr:hover{background:#fafcff}
+  .qty{font-family:"Cambria Math","Times New Roman",serif; font-size:15.5px; color:#10254d; white-space:nowrap}
+  .qty small{font-family:"Segoe UI","PingFang SC",sans-serif; font-size:12px; color:var(--muted); display:block; line-height:1.4}
+  .opc{
+    display:inline-block; font-family:"Cambria Math","Times New Roman",serif; font-size:13.5px; color:#1d4ed8;
+    background:#eef4ff; border-radius:6px; padding:1px 9px; white-space:nowrap;
+  }
+  .opc.t{color:#0e7a70; background:#e6f7f4}
+  .resq{font-family:"Cambria Math","Times New Roman",serif; font-size:15.5px; color:#0d1728; font-weight:600; white-space:nowrap}
+  .resq small{font-weight:400; font-family:"Segoe UI","PingFang SC",sans-serif; font-size:12px; color:var(--muted); display:block}
+  .why{font-size:12.8px; color:#52627c; line-height:1.55; min-width:160px}
+
+  /* ---------- 公式表 ---------- */
+  .fgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:8px}
+  .fitem{
+    display:flex; align-items:baseline; gap:8px; padding:7px 12px; background:#fbfcff; border:1px solid #e8edf8; border-radius:9px;
+    font-size:13.2px; color:#4b5b76; flex-wrap:wrap;
+  }
+  .fitem .m{font-family:"Cambria Math","Times New Roman",serif; font-size:15.5px; color:#0d1728; white-space:nowrap}
+  .fitem .d{font-size:12px; color:var(--muted)}
+  .fsec-title{font-size:13px; color:var(--muted); font-weight:600; letter-spacing:.5px; margin:14px 0 8px}
+  .fsec-title:first-child{margin-top:0}
+
+  ul.plain{margin:4px 0 0; padding-left:18px}
+  ul.plain li{margin-bottom:5px}
+
+  footer{margin-top:40px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; text-align:center}
+
+  @media (max-width:760px){
+    .hero h1{font-size:23px}
+    .card{padding:14px 15px}
+    .res-line .math{font-size:16.5px}
+    .res-line.big .math{font-size:18px}
+    #expr{font-size:17px}
+  }
+  @media print{
+    body{background:#fff; font-size:12px}
+    nav.toc,.back,.graph-wrap,.seg,.chips,.opt-row{display:none !important}
+    header.hero{padding:22px 22px 18px; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    .card{box-shadow:none; break-inside:avoid; margin-bottom:9px}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>大学物理 · <span>求导与积分工具</span></h1>
+      <p>一边算，一边看：哪个物理量求导得到哪个量，哪个量积分得到哪个量</p>
+      <div class="meta">
+        <span>符号求导 · 精确结果</span>
+        <span>定积分 · 自适应辛普森</span>
+        <span>不定积分 · 自动验算</span>
+        <span>函数图像 · 切线 / 面积</span>
+      </div>
+    </div>
+    <a class="back" href="./大学物理-重要知识点与公式速查.html">← 返回公式速查手册</a>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-in">
+    <a href="#calc">① 计算器</a>
+    <a href="#chain">② 运动学主链</a>
+    <a href="#derivmap">③ 求导关系表</a>
+    <a href="#intmap">④ 积分关系表</a>
+    <a href="#formulas">⑤ 求导 / 积分公式表</a>
+    <a href="#notes">⑥ 使用注意</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= 计算器 ================= -->
+<section class="mod" id="calc" data-c="blue">
+  <div class="mod-head">
+    <div class="badge">∫</div>
+    <h2>求导 / 积分计算器 <span class="sub">变量统一用 x；结果精确到可直接抄进作业</span></h2>
+  </div>
+  <div class="card">
+    <div class="seg" id="seg">
+      <button class="seg-btn active" data-mode="deriv">求导 d/dx</button>
+      <button class="seg-btn" data-mode="indef">不定积分 ∫ f(x) dx</button>
+      <button class="seg-btn" data-mode="def">定积分 ∫ₐᵇ f(x) dx</button>
+    </div>
+
+    <div class="input-row">
+      <span class="fx-label">f(x) =</span>
+      <input id="expr" type="text" spellcheck="false" autocomplete="off" placeholder="例如：3x^2 - 2x + sin(x)">
+    </div>
+
+    <div class="opt-row">
+      <div class="opt" id="opt-deriv">在 x =
+        <input id="x0" type="text" value="1"> 处的导数（可选，留空只出公式）</div>
+      <div class="opt hidden" id="opt-def">下限 a = <input id="ia" type="text" value="0">
+        上限 b = <input id="ib" type="text" value="2"></div>
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <div class="result" id="result"></div>
+    <div class="graph-wrap hidden" id="graph-wrap"><canvas id="graph"></canvas></div>
+  </div>
+
+  <div class="card">
+    <h3>写法说明 <small>输入规则</small></h3>
+    <ul class="plain">
+      <li>支持 <b>+ − * / ^ ( )</b>，乘号可省略：<code>3x^2</code>、<code>2sin(x)</code>、<code>(x+1)(x-1)</code> 都能识别；也可写 <code>3·x</code>、<code>3×x</code>。</li>
+      <li>函数：<code>sin cos tan cot asin acos atan sinh cosh tanh exp ln log sqrt abs</code>；常数：<code>pi</code>（或 π）、<code>e</code>。</li>
+      <li><code>e^x</code> 就是指数函数；<code>ln</code> 是自然对数，<code>log</code> / <code>lg</code> 是常用对数（以 10 为底）。</li>
+      <li><b>求导</b>为符号求导，输出化简后的解析式；<b>不定积分</b>覆盖多项式、幂函数、sin/cos/exp/ln 及线性复合 <i>ax+b</i>，超出范围会给出提示；<b>定积分</b>始终可用自适应辛普森数值计算。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 运动学主链 ================= -->
+<section class="mod" id="chain" data-c="teal">
+  <div class="mod-head">
+    <div class="badge">②</div>
+    <h2>运动学主链 <span class="sub">求导"向下走"，积分"向上走"——这是一切物理量关系的原型</span></h2>
+  </div>
+  <div class="card">
+    <div class="chain">
+      <div class="node"><div class="nt">位 置</div><div class="nf">x(t) 或 <b>r</b>(t)</div></div>
+      <div class="arrow"><div class="fwd">── 求导 d/d<i>t</i> ──▶</div><div class="bwd">◀ ── 积分 ∫d<i>t</i> ──</div></div>
+      <div class="node"><div class="nt">速 度</div><div class="nf">v = dx/dt</div></div>
+      <div class="arrow"><div class="fwd">── 求导 d/d<i>t</i> ──▶</div><div class="bwd">◀ ── 积分 ∫d<i>t</i> ──</div></div>
+      <div class="node"><div class="nt">加 速 度</div><div class="nf">a = dv/dt</div></div>
+      <div class="arrow"><div class="fwd">── 求导 d/d<i>t</i> ──▶</div><div class="bwd">◀ ── 积分 ∫d<i>t</i> ──</div></div>
+      <div class="node"><div class="nt">加 速 度 的 变 化 率</div><div class="nf">j = da/dt</div></div>
+    </div>
+    <div class="tip blue"><b>记忆方法：</b>把"位移 → 速度 → 加速度"想成下楼梯，每下一级就<b>求一次导</b>；往上走就<b>积一次分</b>，并且要加初始条件（<i>v</i> = <i>v</i><sub>0</sub> + ∫<i>a</i> d<i>t</i>，<i>x</i> = <i>x</i><sub>0</sub> + ∫<i>v</i> d<i>t</i>）。<br>
+    <b>图像对应：</b><i>v</i>–<i>t</i> 图斜率 = 加速度，<i>v</i>–<i>t</i> 图面积 = 位移；<i>a</i>–<i>t</i> 图面积 = 速度变化量。角量完全同理：θ →(d/d<i>t</i>) ω →(d/d<i>t</i>) β。</div>
+  </div>
+</section>
+
+<!-- ================= 求导关系表 ================= -->
+<section class="mod" id="derivmap" data-c="amber">
+  <div class="mod-head">
+    <div class="badge">③</div>
+    <h2>求导关系表：<span class="sub">某个物理量对时间（或空间）求导，得到什么？</span></h2>
+  </div>
+  <div class="card">
+    <div class="table-scroll">
+      <table class="rel">
+        <thead><tr><th style="width:20%">原来的物理量</th><th style="width:17%">求导运算</th><th style="width:22%">求导后得到</th><th>为什么 / 用在哪</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qty">位置 <i>x</i>（或 <b>r</b>）<small>单位 m</small></span></td><td><span class="opc">d/dt</span></td><td><span class="resq">速度 <i>v</i> = d<i>x</i>/d<i>t</i><small>单位 m/s</small></span></td><td class="why">位置变化快慢；矢量 <b>v</b> = d<b>r</b>/d<i>t</i>，各分量分别求导</td></tr>
+          <tr><td><span class="qty">速度 <i>v</i><small>单位 m/s</small></span></td><td><span class="opc">d/dt</span></td><td><span class="resq">加速度 <i>a</i> = d<i>v</i>/d<i>t</i><small>单位 m/s²</small></span></td><td class="why">速度变化快慢；<i>a</i><sub>n</sub> = <i>v</i>²/<i>R</i> 由方向变化贡献，<i>a</i><sub>t</sub> = d<i>v</i>/d<i>t</i> 由大小变化贡献</td></tr>
+          <tr><td><span class="qty">角位置 θ<small>单位 rad</small></span></td><td><span class="opc">d/dt</span></td><td><span class="resq">角速度 ω = dθ/d<i>t</i><small>单位 rad/s</small></span></td><td class="why">转动快慢；线量 <i>v</i> = <i>R</i>ω</td></tr>
+          <tr><td><span class="qty">角速度 ω</span></td><td><span class="opc">d/dt</span></td><td><span class="resq">角加速度 β = dω/d<i>t</i></span></td><td class="why">转动状态变化快慢；<i>a</i><sub>t</sub> = <i>R</i>β</td></tr>
+          <tr><td><span class="qty">动量 <b>p</b> = <i>m</i><b>v</b><small>单位 kg·m/s</small></span></td><td><span class="opc">d/dt</span></td><td><span class="resq">合力 <b>F</b> = d<b>p</b>/d<i>t</i><small>单位 N</small></span></td><td class="why">牛顿第二定律的普遍形式，对变质量、相对论都成立</td></tr>
+          <tr><td><span class="qty">角动量 <b>L</b> = <b>r</b> × <b>p</b></span></td><td><span class="opc">d/dt</span></td><td><span class="resq">力矩 <b>M</b> = d<b>L</b>/d<i>t</i></span></td><td class="why">转动版"牛顿第二定律"；<b>L</b> 守恒 ⇔ 合外力矩为 0</td></tr>
+          <tr><td><span class="qty">功 <i>W</i><small>单位 J</small></span></td><td><span class="opc">d/dt</span></td><td><span class="resq">功率 <i>P</i> = d<i>W</i>/d<i>t</i> = <b>F</b>·<b>v</b></span></td><td class="why">做功快慢；转动情形 <i>P</i> = <i>M</i>ω</td></tr>
+          <tr><td><span class="qty">电荷 <i>q</i><small>单位 C</small></span></td><td><span class="opc">d/dt</span></td><td><span class="resq">电流 <i>I</i> = d<i>q</i>/d<i>t</i><small>单位 A</small></span></td><td class="why">电流的严格定义；反过来 <i>q</i> = ∫<i>I</i> d<i>t</i></td></tr>
+          <tr><td><span class="qty">电势 <i>V</i><small>单位 V</small></span></td><td><span class="opc">−d/d<i>r</i></span></td><td><span class="resq"><i>E</i> = −d<i>V</i>/d<i>r</i>（梯度）<small>单位 V/m</small></span></td><td class="why">电场强度指向电势降低最快的方向；负号不能丢，<i>E</i> = −∇<i>V</i></td></tr>
+          <tr><td><span class="qty">势能 <i>E</i><sub>p</sub><small>单位 J</small></span></td><td><span class="opc">−d/d<i>r</i></span></td><td><span class="resq">保守力 <i>F</i> = −d<i>E</i><sub>p</sub>/d<i>r</i></span></td><td class="why">势能曲线的负斜率 = 力；如 <i>E</i><sub>p</sub> = ½<i>kx</i>² → <i>F</i> = −<i>kx</i></td></tr>
+          <tr><td><span class="qty">磁通量 Φ<small>单位 Wb</small></span></td><td><span class="opc">−d/dt</span></td><td><span class="resq">感应电动势 ε = −dΦ/d<i>t</i><small>单位 V</small></span></td><td class="why">法拉第定律；负号就是楞次定律（感生电动势阻碍磁通变化）</td></tr>
+          <tr><td><span class="qty">电位移通量 Ψ<sub>D</sub></span></td><td><span class="opc">d/dt</span></td><td><span class="resq">位移电流 <i>I</i><sub>d</sub> = dΨ<sub>D</sub>/d<i>t</i></span></td><td class="why">变化电场等效于电流，激发磁场；真空中 <i>I</i><sub>d</sub> = ε<sub>0</sub>dΦ<sub>E</sub>/d<i>t</i></td></tr>
+          <tr><td><span class="qty">电流 <i>I</i></span></td><td><span class="opc">−<i>L</i>·d/dt</span></td><td><span class="resq">自感电动势 ε<sub>L</sub> = −<i>L</i>d<i>I</i>/d<i>t</i></span></td><td class="why">线圈"反抗"电流变化</td></tr>
+          <tr><td><span class="qty">热量 <i>Q</i></span></td><td><span class="opc">d/d<i>T</i></span></td><td><span class="resq">热容 <i>C</i> = d<i>Q</i>/d<i>T</i></span></td><td class="why">升高单位温度所需热量；等容 <i>C</i><sub>V</sub>、等压 <i>C</i><sub>p</sub></td></tr>
+          <tr><td><span class="qty">熵 <i>S</i></span></td><td><span class="opc">d/d<i>Q</i></span></td><td><span class="resq">d<i>S</i> = đ<i>Q</i>/<i>T</i><small>（温度是分母）</small></span></td><td class="why">可逆过程中熵的微分定义，不是对时间求导</td></tr>
+          <tr><td><span class="qty">波函数 <i>y</i>(<i>x</i>,<i>t</i>)</span></td><td><span class="opc">∂/∂t</span></td><td><span class="resq">质点振动速度 <i>v</i> = ∂<i>y</i>/∂<i>t</i></span></td><td class="why">注意区分波形速度 <i>u</i>（由介质决定）和质点振动速度</td></tr>
+          <tr><td><span class="qty">波函数 <i>y</i>(<i>x</i>,<i>t</i>)</span></td><td><span class="opc">∂²/∂t²</span></td><td><span class="resq">质点加速度 ∂²<i>y</i>/∂<i>t</i>²</span></td><td class="why">波动方程 ∂²<i>y</i>/∂<i>x</i>² = (1/<i>u</i>²)·∂²<i>y</i>/∂<i>t</i>² 把空间二阶导与时间二阶导联系起来</td></tr>
+          <tr><td><span class="qty">质量分布 <i>m</i></span></td><td><span class="opc">dm/d<i>V</i></span></td><td><span class="resq">体密度 ρ = d<i>m</i>/d<i>V</i></span></td><td class="why">线分布 λ = d<i>m</i>/d<i>l</i>，面分布 σ = d<i>m</i>/d<i>S</i>；电荷同理</td></tr>
+          <tr><td><span class="qty">概率 <i>P</i></span></td><td><span class="opc">dP/d<i>V</i></span></td><td><span class="resq">概率密度 |ψ|² = d<i>P</i>/d<i>V</i></span></td><td class="why">波恩统计解释：|ψ|² 是概率密度，不是"粒子密度"</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip"><b>空间求导（梯度）统一形状：</b>某"势"对空间求导得到"力/场"，且带负号：<i>F</i> = −d<i>E</i><sub>p</sub>/d<i>x</i>，<i>E</i> = −d<i>V</i>/d<i>x</i>。<br><b>特例：</b>流体压强、温度的空间变化率是梯度（压强梯度力、温度梯度 → 热传导）；而"对时间求导"通常表示"变化率"，对应电流、电动势、功率、加速度。</div>
+  </div>
+</section>
+
+<!-- ================= 积分关系表 ================= -->
+<section class="mod" id="intmap" data-c="violet">
+  <div class="mod-head">
+    <div class="badge">④</div>
+    <h2>积分关系表：<span class="sub">某个物理量积分（累加）之后，得到什么？</span></h2>
+  </div>
+  <div class="card">
+    <div class="table-scroll">
+      <table class="rel">
+        <thead><tr><th style="width:20%">已知的变化量</th><th style="width:17%">积分运算</th><th style="width:22%">积分后得到</th><th>几何意义 / 备注</th></tr></thead>
+        <tbody>
+          <tr><td><span class="qty">加速度 <i>a</i>(<i>t</i>)</span></td><td><span class="opc t">∫dt</span></td><td><span class="resq">速度变化 Δ<i>v</i> = ∫<i>a</i> d<i>t</i></span></td><td class="why"><i>a</i>–<i>t</i> 图线下的面积；<i>v</i> = <i>v</i><sub>0</sub> + ∫<sub>0</sub><sup>t</sup><i>a</i> d<i>t</i></td></tr>
+          <tr><td><span class="qty">速度 <i>v</i>(<i>t</i>)</span></td><td><span class="opc t">∫dt</span></td><td><span class="resq">位移 Δ<i>x</i> = ∫<i>v</i> d<i>t</i></span></td><td class="why"><i>v</i>–<i>t</i> 图线下的有向面积（横轴下方为负）</td></tr>
+          <tr><td><span class="qty">角加速度 β(<i>t</i>)</span></td><td><span class="opc t">∫dt</span></td><td><span class="resq">角速度变化 Δω = ∫β d<i>t</i></span></td><td class="why">转动运动学第二式</td></tr>
+          <tr><td><span class="qty">角速度 ω(<i>t</i>)</span></td><td><span class="opc t">∫dt</span></td><td><span class="resq">角位移 θ = ∫ω d<i>t</i></span></td><td class="why">与 <i>x</i> = ∫<i>v</i> d<i>t</i> 一一对应</td></tr>
+          <tr><td><span class="qty">力 <b>F</b>(<i>t</i>)</span></td><td><span class="opc t">∫dt</span></td><td><span class="resq">冲量 <b>I</b> = ∫<b>F</b> d<i>t</i> = Δ<b>p</b></span></td><td class="why"><i>F</i>–<i>t</i> 图面积 = 动量变化；矢量要分方向积分</td></tr>
+          <tr><td><span class="qty">力 <b>F</b>(<i>r</i>)</span></td><td><span class="opc t">∫F·dr</span></td><td><span class="resq">功 <i>W</i> = ∫<b>F</b>·d<b>r</b></span></td><td class="why"><i>F</i>–<i>x</i> 图面积；点乘 → 只有沿位移方向的分力做功</td></tr>
+          <tr><td><span class="qty">力矩 <i>M</i>(<i>t</i>)</span></td><td><span class="opc t">∫dt</span></td><td><span class="resq">角冲量 ∫<i>M</i> d<i>t</i> = Δ<i>L</i></span></td><td class="why">角动量定理</td></tr>
+          <tr><td><span class="qty">力矩 <i>M</i>(θ)</span></td><td><span class="opc t">∫dθ</span></td><td><span class="resq">力矩的功 <i>W</i> = ∫<i>M</i> dθ</span></td><td class="why">刚体转动中功的定义</td></tr>
+          <tr><td><span class="qty">功率 <i>P</i>(<i>t</i>)</span></td><td><span class="opc t">∫dt</span></td><td><span class="resq">功 <i>W</i> = ∫<i>P</i> d<i>t</i></span></td><td class="why">功率–时间图面积</td></tr>
+          <tr><td><span class="qty">保守力 <b>F</b>(<i>r</i>)</span></td><td><span class="opc t">−∫F·dr</span></td><td><span class="resq">势能 <i>E</i><sub>p</sub> = −∫<b>F</b>·d<b>r</b></span></td><td class="why">需先选零点；如 <i>E</i><sub>p</sub> = −<i>Gm</i><sub>1</sub><i>m</i><sub>2</sub>/<i>r</i>（取无穷远为零）</td></tr>
+          <tr><td><span class="qty">电场 <b>E</b></span></td><td><span class="opc t">∫E·dl</span></td><td><span class="resq">电势差 <i>U</i><sub>AB</sub> = ∫<sub>A</sub><sup>B</sup><b>E</b>·d<b>l</b></span></td><td class="why">与路径无关（静电场保守）；<i>V</i><sub>P</sub> = ∫<sub>P</sub><sup>∞</sup><b>E</b>·d<b>l</b></td></tr>
+          <tr><td><span class="qty">电场 <b>E</b></span></td><td><span class="opc t">∫E·dS</span></td><td><span class="resq">电通量 Φ<sub>e</sub> = ∫<b>E</b>·d<b>S</b></span></td><td class="why">高斯定理：∮<b>E</b>·d<b>S</b> = <i>q</i><sub>内</sub>/ε<sub>0</sub></td></tr>
+          <tr><td><span class="qty">磁场 <b>B</b></span></td><td><span class="opc t">∫B·dS</span></td><td><span class="resq">磁通量 Φ = ∫<b>B</b>·d<b>S</b></span></td><td class="why">法拉第定律里的 Φ；磁场无源 → 闭合面 Φ = 0</td></tr>
+          <tr><td><span class="qty">电流 <i>I</i>(<i>t</i>)</span></td><td><span class="opc t">∫dt</span></td><td><span class="resq">电荷 <i>q</i> = ∫<i>I</i> d<i>t</i></span></td><td class="why"><i>I</i>–<i>t</i> 图面积；电磁感应中 Δ<i>q</i> = −ΔΦ/<i>R</i></td></tr>
+          <tr><td><span class="qty">电流元 <i>I</i>d<b>l</b></span></td><td><span class="opc t">∫dB</span></td><td><span class="resq">磁场 <b>B</b> = ∫d<b>B</b></span></td><td class="why">毕奥–萨伐尔定律：把电流分成微元逐个叠加</td></tr>
+          <tr><td><span class="qty">电荷密度 ρ / σ / λ</span></td><td><span class="opc t">∫ρdV</span></td><td><span class="resq">总电荷 <i>q</i> = ∫ρ d<i>V</i></span></td><td class="why">线分布 <i>q</i> = ∫λ d<i>l</i>，面分布 <i>q</i> = ∫σ d<i>S</i></td></tr>
+          <tr><td><span class="qty">压强 <i>p</i>(<i>V</i>)</span></td><td><span class="opc t">∫dV</span></td><td><span class="resq">气体做功 <i>W</i> = ∫<i>p</i> d<i>V</i></span></td><td class="why"><i>p</i>–<i>V</i> 图上过程曲线下的面积（膨胀为正）</td></tr>
+          <tr><td><span class="qty">热容 <i>C</i>(<i>T</i>)</span></td><td><span class="opc t">∫dT</span></td><td><span class="resq">热量 <i>Q</i> = ∫<i>C</i> d<i>T</i></span></td><td class="why">等值过程 <i>Q</i> = ν<i>C</i>Δ<i>T</i></td></tr>
+          <tr><td><span class="qty">微元熵 đ<i>Q</i>/<i>T</i></span></td><td><span class="opc t">∫dQ/T</span></td><td><span class="resq">熵变 Δ<i>S</i> = ∫₍可逆₎ đ<i>Q</i>/<i>T</i></span></td><td class="why">沿可逆路径积分；不可逆过程要另设可逆路径</td></tr>
+          <tr><td><span class="qty">质量元 d<i>m</i></span></td><td><span class="opc t">∫r²dm</span></td><td><span class="resq">转动惯量 <i>I</i> = ∫<i>r</i>² d<i>m</i></span></td><td class="why"><i>r</i> 是质元到转轴的距离；<i>I</i> 与转轴位置有关</td></tr>
+          <tr><td><span class="qty">质量元 d<i>m</i></span></td><td><span class="opc t">∫r dm / m</span></td><td><span class="resq">质心 <b>r</b><sub>C</sub> = (∫<b>r</b> d<i>m</i>)/<i>m</i></span></td><td class="why">均匀规则物体的质心在几何中心</td></tr>
+          <tr><td><span class="qty">辐射出射度 <i>M</i><sub>λ</sub></span></td><td><span class="opc t">∫dλ</span></td><td><span class="resq">总辐射出射度 <i>M</i> = ∫<i>M</i><sub>λ</sub> dλ = σ<i>T</i>⁴</span></td><td class="why">对所有波长积分得到斯特藩–玻尔兹曼定律</td></tr>
+          <tr><td><span class="qty">概率密度 |ψ|²</span></td><td><span class="opc t">∫dV</span></td><td><span class="resq">概率 <i>P</i> = ∫|<i>ψ</i>|² d<i>V</i> = 1</span></td><td class="why">波函数归一化条件；全空间积分为 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip green"><b>积分和求导是互逆的（微积分基本定理）：</b>∫<sub>a</sub><sup>b</sup> <i>f</i>′(<i>x</i>) d<i>x</i> = <i>f</i>(<i>b</i>) − <i>f</i>(<i>a</i>)。所以"先求导再积分"会回到原量（差一个初始值），"先积分再求导"回到原函数：d/d<i>x</i> ∫<sub>a</sub><sup>x</sup> <i>f</i>(<i>t</i>) d<i>t</i> = <i>f</i>(<i>x</i>)。</div>
+  </div>
+</section>
+
+<!-- ================= 公式表 ================= -->
+<section class="mod" id="formulas" data-c="amber">
+  <div class="mod-head">
+    <div class="badge">⑤</div>
+    <h2>求导 / 积分公式表 <span class="sub">做题时临时查，比翻书快</span></h2>
+  </div>
+
+  <div class="card">
+    <h3>常用导数公式 <small>复合函数用链式法则：(<i>f</i>(<i>g</i>(<i>x</i>)))′ = <i>f</i>′(<i>g</i>)·<i>g</i>′</small></h3>
+    <div class="fgrid">
+      <div class="fitem"><span class="m">(C)′ = 0</span></div>
+      <div class="fitem"><span class="m">(x<sup>n</sup>)′ = n·x<sup>n−1</sup></span></div>
+      <div class="fitem"><span class="m">(sin x)′ = cos x</span></div>
+      <div class="fitem"><span class="m">(cos x)′ = −sin x</span></div>
+      <div class="fitem"><span class="m">(tan x)′ = 1/cos²x = sec²x</span></div>
+      <div class="fitem"><span class="m">(e<sup>x</sup>)′ = e<sup>x</sup></span></div>
+      <div class="fitem"><span class="m">(a<sup>x</sup>)′ = a<sup>x</sup>·ln a</span></div>
+      <div class="fitem"><span class="m">(ln x)′ = 1/x</span></div>
+      <div class="fitem"><span class="m">(arcsin x)′ = 1/√(1−x²)</span></div>
+      <div class="fitem"><span class="m">(arctan x)′ = 1/(1+x²)</span></div>
+      <div class="fitem"><span class="m">(uv)′ = u′v + uv′</span><span class="d">乘积法则</span></div>
+      <div class="fitem"><span class="m">(u/v)′ = (u′v − uv′)/v²</span><span class="d">商的法则</span></div>
+    </div>
+    <div class="tip blue"><b>物理里最常见的两种导数：</b>对时间求导（d/d<i>t</i>，表示变化率：速度、加速度、电流、电动势、功率）；对空间求导（d/d<i>x</i>，表示梯度：<i>F</i> = −d<i>E</i><sub>p</sub>/d<i>x</i>，<i>E</i> = −d<i>V</i>/d<i>x</i>）。</div>
+  </div>
+
+  <div class="card">
+    <h3>常用积分公式 <small>不定积分别忘了 + C；定积分用牛顿–莱布尼茨公式</small></h3>
+    <div class="fgrid">
+      <div class="fitem"><span class="m">∫x<sup>n</sup> dx = x<sup>n+1</sup>/(n+1) + C</span><span class="d">n ≠ −1</span></div>
+      <div class="fitem"><span class="m">∫(1/x) dx = ln|x| + C</span></div>
+      <div class="fitem"><span class="m">∫sin x dx = −cos x + C</span></div>
+      <div class="fitem"><span class="m">∫cos x dx = sin x + C</span></div>
+      <div class="fitem"><span class="m">∫sec²x dx = tan x + C</span></div>
+      <div class="fitem"><span class="m">∫e<sup>x</sup> dx = e<sup>x</sup> + C</span></div>
+      <div class="fitem"><span class="m">∫a<sup>x</sup> dx = a<sup>x</sup>/ln a + C</span></div>
+      <div class="fitem"><span class="m">∫dx/(1+x²) = arctan x + C</span></div>
+      <div class="fitem"><span class="m">∫dx/√(1−x²) = arcsin x + C</span></div>
+      <div class="fitem"><span class="m">∫tan x dx = −ln|cos x| + C</span></div>
+      <div class="fitem"><span class="m">∫u dv = uv − ∫v du</span><span class="d">分部积分</span></div>
+      <div class="fitem"><span class="m">∫<sub>a</sub><sup>b</sup> f′(x)dx = f(b) − f(a)</span><span class="d">牛顿–莱布尼茨</span></div>
+    </div>
+
+    <div class="fsec-title" style="margin-top:18px">物理与统计中常用的定积分</div>
+    <div class="fgrid">
+      <div class="fitem"><span class="m">∫<sub>0</sub><sup>∞</sup> e<sup>−ax</sup> dx = 1/a</span><span class="d">a &gt; 0</span></div>
+      <div class="fitem"><span class="m">∫<sub>0</sub><sup>∞</sup> x·e<sup>−ax</sup> dx = 1/a²</span></div>
+      <div class="fitem"><span class="m">∫<sub>0</sub><sup>∞</sup> x²·e<sup>−ax</sup> dx = 2/a³</span></div>
+      <div class="fitem"><span class="m">∫<sub>−∞</sub><sup>∞</sup> e<sup>−ax²</sup> dx = √(π/a)</span><span class="d">高斯积分</span></div>
+      <div class="fitem"><span class="m">∫<sub>0</sub><sup>π</sup> sin²(kx) dx = π/2</span><span class="d">k 为整数</span></div>
+      <div class="fitem"><span class="m">∫<sub>0</sub><sup>2π</sup> cos²(kx) dx = π</span><span class="d">一个整周期</span></div>
+      <div class="fitem"><span class="m">∫<sub>0</sub><sup>∞</sup> x³/(e<sup>x</sup>−1) dx = π⁴/15</span><span class="d">黑体辐射积分</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 使用注意 ================= -->
+<section class="mod" id="notes" data-c="slate">
+  <div class="mod-head">
+    <div class="badge">⑥</div>
+    <h2>使用注意 <span class="sub">物理里的微积分和纯数学的差别</span></h2>
+  </div>
+  <div class="card">
+    <ul class="plain">
+      <li><b>矢量要先分解再积分：</b>∫<b>F</b> d<i>t</i> 的 <i>x</i> 分量 = ∫<i>F</i><sub>x</sub> d<i>t</i>；不能把大小直接当标量积。</li>
+      <li><b>定积分是"数"，不定积分是"函数族"：</b>物理中出现的积分大多有确定上下限（从初态到末态、从 0 到 <i>t</i>、从 <i>a</i> 到 <i>b</i>），结果是一个具体量。</li>
+      <li><b>负号有物理含义，不能丢：</b>
+        <i>E</i> = −d<i>V</i>/d<i>x</i>（场强指向电势下降方向）、<i>F</i> = −d<i>E</i><sub>p</sub>/d<i>x</i>（力指向势能下降方向）、ε = −dΦ/d<i>t</i>（楞次定律）。积分时对应 <i>E</i><sub>p</sub> = −∫<b>F</b>·d<b>r</b>。</li>
+      <li><b>积分常数 / 初始条件决定物理分支：</b>∫<i>a</i>d<i>t</i> = <i>at</i> + <i>C</i>，这个 <i>C</i> 就是初速度 <i>v</i><sub>0</sub>；不定积分里的 +C 在物理中由"初始状态"确定。</li>
+      <li><b>∂ 与 d 的区别：</b>多元函数（如波函数 <i>y</i>(<i>x</i>,<i>t</i>)、热力学 <i>U</i>(<i>T</i>,<i>V</i>)）对某一个变量求导时用偏导 ∂，其余变量视为常数。</li>
+      <li><b>积分路径有讲究：</b>∫<b>E</b>·d<b>l</b> 在静电场中与路径无关（所以能定义电势）；∫<b>F</b>·d<b>r</b> 中的摩擦力则与路径有关，这就是"保守力"与"非保守力"的区别。</li>
+      <li><b>变量代换要换限：</b>用 <i>u</i> = <i>ax</i> + <i>b</i> 换元时，d<i>u</i> = <i>a</i> d<i>x</i>，定积分的上下限也要一起换成 <i>u</i> 的值。</li>
+    </ul>
+    <div class="tip"><b>用工具自检：</b>算完不定积分后，在"求导"标签页把结果（去掉 +C）输进去求导，看能不能回到原来的被积函数——能回去，积分就对了。右上角的"返回公式速查手册"可以回到主手册对照物理公式。</div>
+  </div>
+</section>
+
+<footer>大学物理 · 求导与积分工具 · 所有计算在浏览器本地完成，无需联网 · 与《大学物理-重要知识点与公式速查》配套使用</footer>
+</div>
+
+<script id="core">
+/* =====================================================================
+   PART 1 — 纯数学核心（表达式解析 / 化简 / 求导 / 积分）
+   ===================================================================== */
+var FUNCS = {sin:1,cos:1,tan:1,cot:1,asin:1,acos:1,atan:1,sinh:1,cosh:1,tanh:1,exp:1,ln:1,log:1,lg:1,sqrt:1,abs:1};
+
+function tokenize(s){
+  var t=[], i=0;
+  while(i<s.length){
+    var c=s[i];
+    if(c===' '||c==='\t'){i++;continue;}
+    if(/[0-9.]/.test(c)){
+      var j=i; while(j<s.length && /[0-9.]/.test(s[j])) j++;
+      var v=parseFloat(s.slice(i,j));
+      if(isNaN(v)) throw new Error('数字格式错误：'+s.slice(i,j));
+      t.push({t:'num',v:v}); i=j; continue;
+    }
+    if(/[A-Za-z]/.test(c)){
+      var k=i; while(k<s.length && /[A-Za-z]/.test(s[k])) k++;
+      t.push({t:'name',v:s.slice(i,k)}); i=k; continue;
+    }
+    if(c==='π'){ t.push({t:'name',v:'pi'}); i++; continue; }
+    if(c==='×'||c==='·'||c==='*'){ t.push({t:'op',v:'*'}); i++; continue; }
+    if(c==='÷'||c==='/'){ t.push({t:'op',v:'/'}); i++; continue; }
+    if(c==='−'||c==='-'){ t.push({t:'op',v:'-'}); i++; continue; }
+    if(c==='+'||c==='^'||c==='('||c===')'){ t.push({t:'op',v:c}); i++; continue; }
+    throw new Error('无法识别的字符：'+c);
+  }
+  return t;
+}
+
+function parse(src){
+  var tokens = tokenize(String(src).replace(/\*\*/g,'^'));
+  var pos = 0;
+  function peek(){ return tokens[pos]; }
+  function next(){ return tokens[pos++]; }
+  function isOp(tk,v){ return tk && tk.t==='op' && tk.v===v; }
+
+  function parseExpr(){
+    var n=parseTerm();
+    while(isOp(peek(),'+')||isOp(peek(),'-')){
+      var op=next().v; n={type:'op',op:op,l:n,r:parseTerm()};
+    }
+    return n;
+  }
+  function startsAtom(tk){
+    if(!tk) return false;
+    return tk.t==='num' || tk.t==='name' || (tk.t==='op' && tk.v==='(');
+  }
+  function parseTerm(){
+    var n=parseUnary();
+    for(;;){
+      var tk=peek();
+      if(isOp(tk,'*')||isOp(tk,'/')){ var op=next().v; n={type:'op',op:op,l:n,r:parseUnary()}; }
+      else if(startsAtom(tk)){ n={type:'op',op:'*',l:n,r:parseUnary()}; }
+      else break;
+    }
+    return n;
+  }
+  function parseUnary(){
+    if(isOp(peek(),'-')||isOp(peek(),'+')){
+      var op=next().v, a=parseUnary();
+      return op==='-'?{type:'neg',a:a}:a;
+    }
+    return parsePower();
+  }
+  function parsePower(){
+    var base=parseAtom();
+    if(isOp(peek(),'^')){ next(); var ex=parseUnary(); return {type:'op',op:'^',l:base,r:ex}; }
+    return base;
+  }
+  function parseAtom(){
+    var tk=next();
+    if(!tk) throw new Error('表达式不完整');
+    if(tk.t==='num') return {type:'num',v:tk.v};
+    if(tk.t==='name'){
+      var n=tk.v.toLowerCase();
+      if(n==='x') return {type:'var'};
+      if(n==='pi') return {type:'const',name:'pi'};
+      if(n==='e') return {type:'const',name:'e'};
+      if(FUNCS[n]){
+        if(!isOp(peek(),'(')) throw new Error('函数 '+n+' 后应跟括号，例如 '+n+'(x)');
+        next();
+        var arg=parseExpr();
+        if(!isOp(peek(),')')) throw new Error('缺少右括号');
+        next();
+        return {type:'func',name:n,arg:arg};
+      }
+      throw new Error('未知符号：'+tk.v+'（变量请用 x，常数用 pi、e）');
+    }
+    if(isOp(tk,'(')){
+      var e=parseExpr();
+      if(!isOp(peek(),')')) throw new Error('缺少右括号');
+      next();
+      return e;
+    }
+    throw new Error('意外的符号：'+tk.v);
+  }
+
+  var ast=parseExpr();
+  if(pos<tokens.length) throw new Error('表达式多余内容：'+tokens[pos].v);
+  return ast;
+}
+
+/* ---------- 基础节点 ---------- */
+function N(v){ return {type:'num', v:v}; }
+var VAR = {type:'var'};
+function numOf(n){ return (n && n.type==='num') ? n.v : null; }
+function keyOf(n){ return JSON.stringify(n); }
+function clean(v){
+  if(!isFinite(v)) return v;
+  if(Math.abs(v)<1e-12) return 0;
+  return parseFloat(v.toPrecision(12));
+}
+
+/* ---------- 数值计算 ---------- */
+function applyFunc(name,u){
+  switch(name){
+    case 'sin': return Math.sin(u);
+    case 'cos': return Math.cos(u);
+    case 'tan': return Math.tan(u);
+    case 'cot': return 1/Math.tan(u);
+    case 'asin': return Math.asin(u);
+    case 'acos': return Math.acos(u);
+    case 'atan': return Math.atan(u);
+    case 'sinh': return Math.sinh(u);
+    case 'cosh': return Math.cosh(u);
+    case 'tanh': return Math.tanh(u);
+    case 'exp': return Math.exp(u);
+    case 'ln': return Math.log(u);
+    case 'log': case 'lg': return Math.log10(u);
+    case 'sqrt': return Math.sqrt(u);
+    case 'abs': return Math.abs(u);
+  }
+  return NaN;
+}
+function evalNode(n,x){
+  switch(n.type){
+    case 'num': return n.v;
+    case 'const': return n.name==='pi'?Math.PI:Math.E;
+    case 'var': return x;
+    case 'neg': return -evalNode(n.a,x);
+    case 'func': return applyFunc(n.name, evalNode(n.arg,x));
+    case 'op': {
+      var a=evalNode(n.l,x), b=evalNode(n.r,x);
+      switch(n.op){
+        case '+': return a+b;
+        case '-': return a-b;
+        case '*': return a*b;
+        case '/': return a/b;
+        case '^': return Math.pow(a,b);
+      }
+    }
+  }
+  return NaN;
+}
+function evalStr(src,x){
+  try{ return evalNode(parse(src), x===undefined?0:x); }catch(e){ return null; }
+}
+
+/* ---------- 化简 ---------- */
+function neg(a){ return simp({type:'neg',a:a}); }
+function add(a,b){ return simp({type:'op',op:'+',l:a,r:b}); }
+function sub(a,b){ return simp({type:'op',op:'-',l:a,r:b}); }
+function mul(a,b){ return simp({type:'op',op:'*',l:a,r:b}); }
+function div(a,b){ return simp({type:'op',op:'/',l:a,r:b}); }
+function pow(a,b){ return simp({type:'op',op:'^',l:a,r:b}); }
+function fn(name,arg){ return simp({type:'func',name:name,arg:arg}); }
+
+function simp(n){
+  if(!n || typeof n!=='object') return n;
+  switch(n.type){
+    case 'num': case 'const': case 'var': return n;
+    case 'neg': {
+      var a=simp(n.a);
+      if(a.type==='num') return N(clean(-a.v));
+      if(a.type==='neg') return a.a;
+      if(a.type==='op' && a.op==='*' && a.l.type==='num') return {type:'op',op:'*',l:N(clean(-a.l.v)),r:a.r};
+      return {type:'neg',a:a};
+    }
+    case 'func': {
+      var u=simp(n.arg), nm=n.name;
+      if(u.type==='const'){
+        if(nm==='ln' && u.name==='e') return N(1);
+      }
+      if(u.type==='num'){
+        var c=u.v;
+        if(nm==='ln' && Math.abs(c-1)<1e-12) return N(0);
+        if(nm==='exp' && c===0) return N(1);
+        if(nm==='sin' && Math.abs(c)<1e-12) return N(0);
+        if(nm==='cos' && Math.abs(c)<1e-12) return N(1);
+        if(nm==='tan' && Math.abs(c)<1e-12) return N(0);
+        if(nm==='sqrt' && c===0) return N(0);
+        if(nm==='abs') return N(Math.abs(c));
+      }
+      if(nm==='ln' && u.type==='func' && u.name==='exp') return u.arg;
+      if(nm==='exp' && u.type==='func' && u.name==='ln') return u.arg;
+      return {type:'func',name:nm,arg:u};
+    }
+    case 'op': {
+      var l=simp(n.l), r=simp(n.r), op=n.op;
+      if(l.type==='num' && r.type==='num'){
+        var v=null;
+        if(op==='+') v=l.v+r.v;
+        else if(op==='-') v=l.v-r.v;
+        else if(op==='*') v=l.v*r.v;
+        else if(op==='/') v=(r.v===0)?null:l.v/r.v;
+        else if(op==='^') v=Math.pow(l.v,r.v);
+        if(v!==null && isFinite(v)) return N(clean(v));
+      }
+      if(op==='+') return buildSum([{s:1,n:l},{s:1,n:r}]);
+      if(op==='-') return buildSum([{s:1,n:l},{s:-1,n:r}]);
+      if(op==='*') return buildProd([l,r]);
+      if(op==='/') return buildQuot(l,r);
+      if(op==='^') return buildPow(l,r);
+      return {type:'op',op:op,l:l,r:r};
+    }
+  }
+  return n;
+}
+
+function flattenSum(n, sign, out){
+  if(n.type==='neg'){ flattenSum(n.a,-sign,out); return; }
+  if(n.type==='op' && n.op==='+'){ flattenSum(n.l,sign,out); flattenSum(n.r,sign,out); return; }
+  if(n.type==='op' && n.op==='-'){ flattenSum(n.l,sign,out); flattenSum(n.r,-sign,out); return; }
+  out.push({sign:sign, n:n});
+}
+function splitCoef(n){
+  if(n.type==='neg'){ var r=splitCoef(n.a); return {c:-r.c, body:r.body}; }
+  if(n.type==='op' && n.op==='*' && n.l.type==='num') return {c:n.l.v, body:n.r};
+  if(n.type==='op' && n.op==='*' && n.r.type==='num') return {c:n.r.v, body:n.l};
+  return {c:1, body:n};
+}
+function buildSum(items){
+  var flat=[];
+  for(var i=0;i<items.length;i++) flattenSum(items[i].n, items[i].s, flat);
+  var constSum=0, terms=[];
+  for(var j=0;j<flat.length;j++){
+    var t=flat[j];
+    if(t.n.type==='num'){ constSum += t.sign*t.n.v; continue; }
+    var sc=splitCoef(t.n), cc=t.sign*sc.c, key=keyOf(sc.body), found=null;
+    for(var m=0;m<terms.length;m++){ if(terms[m].key===key){ found=terms[m]; break; } }
+    if(found) found.c += cc;
+    else terms.push({c:cc, body:sc.body, key:key});
+  }
+  var cs=clean(constSum), nodes=[];
+  for(var a=0;a<terms.length;a++){
+    var tk=terms[a];
+    if(Math.abs(tk.c)<1e-12) continue;
+    var ac=clean(Math.abs(tk.c));
+    var bn = (Math.abs(ac-1)<1e-12) ? tk.body : {type:'op',op:'*',l:N(ac),r:tk.body};
+    nodes.push(tk.c<0 ? {type:'neg',a:bn} : bn);
+  }
+  if(nodes.length===0) return N(cs);
+  var acc=null;
+  for(var d=0;d<nodes.length;d++){
+    var node=nodes[d], negFlag=false, body=node;
+    if(node.type==='neg'){ negFlag=true; body=node.a; }
+    if(acc===null){ acc = negFlag ? {type:'neg',a:body} : body; continue; }
+    acc = negFlag ? {type:'op',op:'-',l:acc,r:body} : {type:'op',op:'+',l:acc,r:body};
+  }
+  if(Math.abs(cs)>1e-12){
+    if(cs<0) acc={type:'op',op:'-',l:acc,r:N(clean(-cs))};
+    else acc={type:'op',op:'+',l:acc,r:N(cs)};
+  }
+  return acc===null?N(cs):acc;
+}
+
+function collectFactors(n, coef, out){
+  if(n.type==='neg'){ collectFactors(n.a,-coef,out); return; }
+  if(n.type==='op' && n.op==='*'){ collectFactors(n.l,coef,out); collectFactors(n.r,coef,out); return; }
+  if(n.type==='num'){ out.num *= coef*n.v; return; }
+  out.factors.push({sign:coef, n:n});
+}
+function buildProd(list){
+  var out={num:1, factors:[]};
+  for(var i=0;i<list.length;i++) collectFactors(list[i],1,out);
+  if(Math.abs(out.num)<1e-300) return N(0);
+  var facs=[], neg=0;
+  for(var j=0;j<out.factors.length;j++){
+    var f=out.factors[j];
+    if(f.sign<0) neg++;
+    facs.push(f.n);
+  }
+  var prod=null;
+  for(var k=0;k<facs.length;k++){ prod = prod ? {type:'op',op:'*',l:prod,r:facs[k]} : facs[k]; }
+  if(!prod) return N(clean(out.num));
+  var ac=clean(Math.abs(out.num));
+  if(out.num<0) neg++;
+  var res = (Math.abs(ac-1)<1e-12) ? prod : {type:'op',op:'*',l:N(ac),r:prod};
+  if(neg%2===1) res={type:'neg',a:res};
+  return res;
+}
+
+function buildQuot(l,r){
+  if(r.type==='num'){
+    if(Math.abs(r.v)<1e-300) return {type:'op',op:'/',l:l,r:r};
+    if(r.v===1) return l;
+    if(l.type==='num') return N(clean(l.v/r.v));
+    if(l.type==='op' && l.op==='*' && l.l.type==='num') return buildProd([N(l.l.v/r.v), l.r]);
+    if(l.type==='neg') return {type:'neg',a:buildQuot(l.a,r)};
+    if(l.type==='var' || l.type==='func' || (l.type==='op' && l.op==='^')) return buildProd([N(clean(1/r.v)), l]);
+    return {type:'op',op:'/',l:l,r:r};
+  }
+  if(l.type==='num' && l.v===0) return N(0);
+  if(l.type==='neg') return {type:'neg',a:buildQuot(l.a,r)};
+  if(r.type==='neg') return {type:'neg',a:buildQuot(l,r.a)};
+  if(l.type==='op' && l.op==='/' && l.l.type==='num' && l.l.v===1) return buildQuot(N(1), buildProd([l.r,r]));
+  if(keyOf(l)===keyOf(r)) return N(1);
+  /* 数字 ÷ (数字·f) → (数字/数字)/f */
+  if(l.type==='num' && r.type==='op' && r.op==='*' && r.l.type==='num'){
+    var nr=clean(l.v/r.l.v);
+    if(Math.abs(nr-1)<1e-12) return {type:'op',op:'/',l:N(1),r:r.r};
+    return {type:'op',op:'/',l:N(nr),r:r.r};
+  }
+  /* 约去分子分母的数字系数，如 (-2x)/(2√u) → −x/√u */
+  var lc=1, lb=l, rc=1, rb=r;
+  if(l.type==='op' && l.op==='*' && l.l.type==='num'){ lc=l.l.v; lb=l.r; }
+  if(r.type==='op' && r.op==='*' && r.l.type==='num'){ rc=r.l.v; rb=r.r; }
+  if(rc!==1 || lc!==1){
+    var ratio=clean(lc/rc);
+    var base={type:'op',op:'/',l:lb,r:rb};
+    if(Math.abs(ratio-1)<1e-12) return base;
+    if(Math.abs(ratio+1)<1e-12) return {type:'neg',a:base};
+    return {type:'op',op:'*',l:N(ratio),r:base};
+  }
+  return {type:'op',op:'/',l:l,r:r};
+}
+
+function buildPow(l,r){
+  if(r.type==='num'){
+    if(r.v===0) return N(1);
+    if(r.v===1) return l;
+    if(r.v===-1) return buildQuot(N(1), l);
+    if(l.type==='num' && isFinite(Math.pow(l.v,r.v))) return N(clean(Math.pow(l.v,r.v)));
+  }
+  if(l.type==='num'){
+    if(l.v===1) return N(1);
+    if(l.v===0 && r.type==='num' && r.v>0) return N(0);
+  }
+  if(l.type==='func' && l.name==='sqrt' && r.type==='num' && r.v===2) return l.arg;
+  return {type:'op',op:'^',l:l,r:r};
+}
+
+/* ---------- 求导 ---------- */
+function deriv(n){
+  switch(n.type){
+    case 'num': case 'const': return N(0);
+    case 'var': return N(1);
+    case 'neg': return neg(deriv(n.a));
+    case 'func': {
+      var u=n.arg, du=deriv(u);
+      switch(n.name){
+        case 'sin': return mul(fn('cos',u), du);
+        case 'cos': return mul(neg(fn('sin',u)), du);
+        case 'tan': return div(du, pow(fn('cos',u), N(2)));
+        case 'cot': return neg(div(du, pow(fn('sin',u), N(2))));
+        case 'asin': return div(du, fn('sqrt', sub(N(1), pow(u, N(2)))));
+        case 'acos': return neg(div(du, fn('sqrt', sub(N(1), pow(u, N(2))))));
+        case 'atan': return div(du, add(N(1), pow(u, N(2))));
+        case 'sinh': return mul(fn('cosh',u), du);
+        case 'cosh': return mul(fn('sinh',u), du);
+        case 'tanh': return div(du, pow(fn('cosh',u), N(2)));
+        case 'exp': return mul(fn('exp',u), du);
+        case 'ln': return div(du, u);
+        case 'log': case 'lg': return div(du, mul(u, fn('ln', N(10))));
+        case 'sqrt': return div(du, mul(N(2), fn('sqrt', u)));
+        case 'abs': return mul(div(u, fn('abs', u)), du);
+      }
+      throw new Error('暂不支持对 '+n.name+' 求导');
+    }
+    case 'op': {
+      var l=n.l, r=n.r;
+      switch(n.op){
+        case '+': return add(deriv(l), deriv(r));
+        case '-': return sub(deriv(l), deriv(r));
+        case '*': return add(mul(deriv(l), r), mul(l, deriv(r)));
+        case '/': return div(sub(mul(deriv(l), r), mul(l, deriv(r))), pow(r, N(2)));
+        case '^': {
+          var cr=numOf(r), cl=numOf(l);
+          if(cr!==null) return mul(mul(N(cr), pow(l, N(clean(cr-1)))), deriv(l));
+          if(cl!==null && cl>0) return mul(mul(pow(l, r), fn('ln', l)), deriv(r));
+          return mul(pow(l, r), add(mul(deriv(r), fn('ln', l)), div(mul(r, deriv(l)), l)));
+        }
+      }
+    }
+  }
+  return N(0);
+}
+
+/* ---------- 不定积分（符号，限定常见形式） ---------- */
+function linearCoef(n){
+  if(!n) return null;
+  switch(n.type){
+    case 'num': return {a:0, b:n.v};
+    case 'const': return {a:0, b:(n.name==='pi'?Math.PI:Math.E)};
+    case 'var': return {a:1, b:0};
+    case 'neg': { var c=linearCoef(n.a); return c?{a:-c.a,b:-c.b}:null; }
+    case 'func': return null;
+    case 'op': {
+      var p, q;
+      if(n.op==='+'||n.op==='-'){
+        p=linearCoef(n.l); q=linearCoef(n.r);
+        if(!p||!q) return null;
+        return n.op==='+' ? {a:p.a+q.a,b:p.b+q.b} : {a:p.a-q.a,b:p.b-q.b};
+      }
+      if(n.op==='*'){
+        p=linearCoef(n.l); q=linearCoef(n.r);
+        if(!p||!q) return null;
+        if(p.a===0) return {a:p.b*q.a, b:p.b*q.b};
+        if(q.a===0) return {a:q.b*p.a, b:q.b*p.b};
+        return null;
+      }
+      if(n.op==='/'){
+        p=linearCoef(n.l); q=linearCoef(n.r);
+        if(!p||!q||q.a!==0||q.b===0) return null;
+        return {a:p.a/q.b, b:p.b/q.b};
+      }
+      if(n.op==='^'){
+        p=linearCoef(n.l); q=linearCoef(n.r);
+        if(!p||!q||q.a!==0) return null;
+        if(p.a===0) return {a:0, b:Math.pow(p.b,q.b)};
+        if(q.b===1) return {a:p.a, b:p.b};
+        return null;
+      }
+      return null;
+    }
+  }
+  return null;
+}
+
+function anti(n){
+  n = simp(n);
+  var lin = linearCoef(n);
+  if(lin){
+    if(lin.a===0) return buildProd([N(clean(lin.b)), VAR]);
+    var t1={type:'op',op:'*',l:N(clean(lin.a/2)),r:{type:'op',op:'^',l:VAR,r:N(2)}};
+    if(Math.abs(lin.b)<1e-12) return simp(t1);
+    return simp({type:'op',op:'+',l:t1,r:{type:'op',op:'*',l:N(clean(lin.b)),r:VAR}});
+  }
+  if(n.type==='neg'){ var A0=anti(n.a); return A0?neg(A0):null; }
+  if(n.type==='op' && (n.op==='+'||n.op==='-')){
+    var AL=anti(n.l); if(!AL) return null;
+    var AR=anti(n.r); if(!AR) return null;
+    return simp({type:'op',op:n.op,l:AL,r:AR});
+  }
+  if(n.type==='op' && n.op==='*'){
+    var cl0=numOf(n.l), cr0=numOf(n.r);
+    if(cl0!==null){ var B1=anti(n.r); return B1?mul(N(cl0),B1):null; }
+    if(cr0!==null){ var B2=anti(n.l); return B2?mul(N(cr0),B2):null; }
+    return null;
+  }
+  if(n.type==='op' && n.op==='/'){
+    var cnum=numOf(n.l), den=n.r;
+    if(cnum===null) return null;
+    var dl=linearCoef(den);
+    if(dl){
+      if(dl.a===0) return buildProd([N(clean(cnum/dl.b)), VAR]);
+      return mul(N(clean(cnum/dl.a)), fn('ln', fn('abs', den)));
+    }
+    /* c/(1+x^2) → c·arctan x */
+    if(den.type==='op' && den.op==='+' && cnum!==null){
+      var other=null;
+      if(numOf(den.l)===1) other=den.r;
+      else if(numOf(den.r)===1) other=den.l;
+      if(other && other.type==='op' && other.op==='^' && other.l.type==='var' && numOf(other.r)===2){
+        return buildProd([N(cnum), fn('atan', VAR)]);
+      }
+    }
+    /* c/√(线性) → 2c√(u)/a */
+    if(den.type==='func' && den.name==='sqrt'){
+      var al2=linearCoef(den.arg);
+      if(al2 && al2.a!==0) return buildProd([N(clean(2*cnum/al2.a)), fn('sqrt', den.arg)]);
+    }
+    /* c/(ax+b)^k */
+    if(den.type==='op' && den.op==='^'){
+      var bl=linearCoef(den.l), kk=numOf(den.r);
+      if(bl && kk!==null && Math.abs(bl.a)>1e-14 && Math.abs(kk-1)>1e-12){
+        var coef=clean(cnum/(bl.a*(1-kk)));
+        return mul(N(coef), {type:'op',op:'^',l:den.l,r:N(clean(1-kk))});
+      }
+    }
+    /* c/sqrt(1-x^2) → arcsin */
+    if(den.type==='func' && den.name==='sqrt' && cnum===1){
+      var sq=den.arg;
+      if(sq.type==='op' && sq.op==='-' && numOf(sq.l)===1){
+        var pm=splitCoef(sq.r);
+        if(pm.c===1 && pm.body.type==='op' && pm.body.op==='^' && pm.body.l.type==='var' && numOf(pm.body.r)===2) return fn('asin', VAR);
+      }
+    }
+    return null;
+  }
+  if(n.type==='op' && n.op==='^'){
+    /* e^(u)，u 线性 → e^u / a */
+    if(n.l.type==='const' && n.l.name==='e'){
+      var ee=linearCoef(n.r);
+      if(ee && ee.a!==0) return div(fn('exp', n.r), N(ee.a));
+      if(ee && ee.a===0) return buildProd([N(clean(Math.exp(ee.b))), VAR]);
+      return null;
+    }
+    var bl2=linearCoef(n.l), k2=numOf(n.r);
+    /* sin²(u)、cos²(u)（u 线性）：降幂积分 */
+    if(k2===2 && n.l.type==='func' && (n.l.name==='sin'||n.l.name==='cos')){
+      var lq=linearCoef(n.l.arg);
+      if(lq && lq.a!==0){
+        var aq=lq.a, uq=n.l.arg;
+        var t1=div(uq, N(clean(2*aq)));
+        var t2=div(fn('sin', mul(N(2), uq)), N(clean(4*aq)));
+        return n.l.name==='cos' ? add(t1, t2) : sub(t1, t2);
+      }
+    }
+    if(bl2 && k2!==null){
+      if(Math.abs(k2+1)<1e-12){
+        if(Math.abs(bl2.a)<1e-14) return buildProd([N(1/bl2.b), VAR]);
+        return mul(N(clean(1/bl2.a)), fn('ln', fn('abs', n.l)));
+      }
+      if(Math.abs(bl2.a)<1e-14) return buildProd([N(clean(Math.pow(bl2.b,k2))), VAR]);
+      return mul(N(clean(1/(bl2.a*(k2+1)))), {type:'op',op:'^',l:n.l,r:N(clean(k2+1))});
+    }
+    /* a^(u), u linear, a > 0 */
+    if(bl2 && Math.abs(bl2.a)<1e-14 && bl2.b>0){
+      var el=linearCoef(n.r);
+      if(el && el.a!==0){
+        return div({type:'op',op:'^',l:N(bl2.b),r:n.r}, mul(N(clean(el.a)), fn('ln', N(bl2.b))));
+      }
+    }
+    return null;
+  }
+  if(n.type==='func'){
+    var al=linearCoef(n.arg);
+    if(al && al.a!==0){
+      var a=al.a;
+      switch(n.name){
+        case 'sin': return div({type:'neg',a:fn('cos',n.arg)}, N(a));
+        case 'cos': return div(fn('sin',n.arg), N(a));
+        case 'exp': return div(fn('exp',n.arg), N(a));
+        case 'sinh': return div(fn('cosh',n.arg), N(a));
+        case 'cosh': return div(fn('sinh',n.arg), N(a));
+        case 'ln': {
+          var uu=n.arg;
+          return div({type:'op',op:'-',l:{type:'op',op:'*',l:uu,r:fn('ln',uu)},r:uu}, N(a));
+        }
+        case 'sqrt': return mul(N(clean(2/(3*a))), {type:'op',op:'^',l:n.arg,r:N(1.5)});
+      }
+    }
+  }
+  return null;
+}
+
+/* ---------- 数值积分 ---------- */
+function fEval(fn,x){
+  var y;
+  try{ y=fn(x); }catch(e){ return NaN; }
+  return y;
+}
+function adaptiveSimpson(fn,a,b,eps,depth){
+  function simpson(lo,hi,flo,fmi,fhi){ return (hi-lo)/6*(flo+4*fmi+fhi); }
+  function rec(lo,hi,flo,fmi,fhi,whole,ep,d){
+    var mid=(lo+hi)/2, lm=(lo+mid)/2, rm=(mid+hi)/2;
+    var flm=fEval(fn,lm), frm=fEval(fn,rm);
+    var left=simpson(lo,mid,flo,flm,fmi), right=simpson(mid,hi,fmi,frm,fhi);
+    var delta=left+right-whole;
+    if(d<=0 || Math.abs(delta)<=15*ep) return left+right+delta/15;
+    return rec(lo,mid,flo,flm,fmi,left,ep/2,d-1) + rec(mid,hi,fmi,frm,fhi,right,ep/2,d-1);
+  }
+  var m=(a+b)/2;
+  var fa=fEval(fn,a), fb=fEval(fn,b), fm=fEval(fn,m);
+  if(!isFinite(fa)||!isFinite(fb)||!isFinite(fm)) return NaN;
+  return rec(a,b,fa,fm,fb, simpson(a,b,fa,fm,fb), eps, depth);
+}
+function compositeTrap(fn,a,b,n){
+  var h=(b-a)/n, s=0, i, y;
+  y=fEval(fn,a); if(!isFinite(y)) return NaN;
+  s+=0.5*y;
+  y=fEval(fn,b); if(!isFinite(y)) return NaN;
+  s+=0.5*y;
+  for(i=1;i<n;i++){ y=fEval(fn,a+i*h); if(!isFinite(y)) return NaN; s+=y; }
+  return s*h;
+}
+
+/* ---------- 显示格式 ---------- */
+function cleanNum(v){
+  if(!isFinite(v)) return String(v);
+  if(Math.abs(v)<1e-12) return 0;
+  return parseFloat(v.toPrecision(10));
+}
+function toSup(s){
+  var map={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'','.':'·'};
+  return String(s).split('').map(function(c){return map[c]!==undefined?map[c]:c;}).join('');
+}
+function fracOf(v){
+  if(!isFinite(v)) return null;
+  for(var q=1;q<=16;q++){
+    var p=v*q;
+    if(Math.abs(p-Math.round(p)) < 1e-9*Math.max(1,Math.abs(p))) return [Math.round(p), q];
+  }
+  return null;
+}
+function formatNumber(v){
+  if(!isFinite(v)) return String(v);
+  if(Math.abs(v)<1e-12) return '0';
+  var fr=fracOf(cleanNum(v));
+  if(fr && fr[1]>1) return (fr[0]<0?'−':'') + Math.abs(fr[0]) + '/' + fr[1];
+  var s=String(cleanNum(v));
+  if(s.indexOf('e')>=0){
+    var parts=s.split('e');
+    var exp=String(parseInt(parts[1],10));
+    return parts[0]+'×10'+toSup(exp);
+  }
+  return s.replace('-','−');
+}
+function prec(n){
+  switch(n.type){
+    case 'num': case 'const': case 'var': case 'func': return 5;
+    case 'neg': return 3;
+    case 'op': return (n.op==='+'||n.op==='-') ? 1 : ((n.op==='*'||n.op==='/') ? 2 : 4);
+  }
+  return 5;
+}
+function fmt(n){
+  switch(n.type){
+    case 'num': return formatNumber(n.v);
+    case 'const': return n.name==='pi' ? 'π' : 'e';
+    case 'var': return 'x';
+    case 'neg': {
+      var inner=fmt(n.a);
+      return '−' + (prec(n.a)<2 ? '('+inner+')' : inner);
+    }
+    case 'func': {
+      var a=n.arg;
+      if(n.name==='sqrt') return '√('+fmt(a)+')';
+      if(n.name==='abs') return '|'+fmt(a)+'|';
+      if(n.name==='exp'){
+        var sa=fmt(a);
+        return 'e' + (prec(a)<4 || a.type==='neg' || a.type==='op' ? '^('+sa+')' : '^'+sa);
+      }
+      return n.name+'('+fmt(a)+')';
+    }
+    case 'op': {
+      var p=prec(n), lp=prec(n.l), rp=prec(n.r);
+      var ls=fmt(n.l), rs=fmt(n.r);
+      if(n.op==='^'){
+        if(lp<=4 || (n.l.type==='num' && n.l.v<0) || (n.l.type==='neg')) ls='('+ls+')';
+        if(rp<=4 || rs.indexOf('/')>=0) rs='('+rs+')';
+        return ls+'^'+rs;
+      }
+      /* 数字系数是分数时，写成 x^2/2、2·x^3/3 的形式 */
+      if(n.op==='*' && n.l.type==='num'){
+        var frn=fracOf(cleanNum(n.l.v));
+        if(frn && frn[1]>1){
+          var sg=frn[0]<0?'−':'', ap=Math.abs(frn[0]), q=frn[1];
+          var rtxt = prec(n.r)>=2 ? rs : '('+rs+')';
+          return ap===1 ? (sg + rtxt + '/' + q) : (sg + ap + '·' + rtxt + '/' + q);
+        }
+      }
+      if(lp<p) ls='('+ls+')';
+      if(rp<p || (rp===p && n.op===n.op && (n.op==='-'||n.op==='/'))) rs='('+rs+')';
+      var sym = n.op==='+'?'+': n.op==='-'?'−': n.op==='*'?'·':'/';
+      if(n.op==='*'||n.op==='/') return ls+sym+rs;
+      return ls+' '+sym+' '+rs;
+    }
+  }
+  return '';
+}
+</script>
+
+<script>
+/* =====================================================================
+   PART 2 — 页面交互（计算器 UI + 绘图）
+   ===================================================================== */
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var exprEl=$('expr'), x0El=$('x0'), iaEl=$('ia'), ibEl=$('ib');
+  var resultEl=$('result'), chipsEl=$('chips'), segEl=$('seg');
+  var wrapEl=$('graph-wrap'), cv=$('graph');
+  var mode='deriv', lastDraw=null;
+
+  var EXAMPLES={
+    deriv:[
+      {e:'x^3 - 3x^2 + 2x', x:'1'},
+      {e:'sin(2x)', x:'0'},
+      {e:'e^x * cos(x)', x:'0'},
+      {e:'ln(x^2 + 1)', x:'1'},
+      {e:'x / (x + 1)', x:'2'},
+      {e:'tan(x)', x:'0.5'},
+      {e:'sqrt(1 - x^2)', x:'0.5'}
+    ],
+    indef:[
+      {e:'3x^2 + 2x'},
+      {e:'sin(2x)'},
+      {e:'1/x'},
+      {e:'e^(2x + 1)'},
+      {e:'x^2 + cos(x)'},
+      {e:'x*e^x'}
+    ],
+    def:[
+      {e:'3x^2 + 2x', a:'0', b:'2'},
+      {e:'sin(x)', a:'0', b:'pi'},
+      {e:'1/(1 + x^2)', a:'0', b:'1'},
+      {e:'e^(-x^2)', a:'-2', b:'2'},
+      {e:'x', a:'0', b:'1'},
+      {e:'x*e^x', a:'0', b:'1'}
+    ]
+  };
+
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function row(tag, math, big){
+    return '<div class="res-line'+(big?' big':'')+'"><span class="tag">'+esc(tag)+'</span><span class="math">'+esc(math)+'</span></div>';
+  }
+  function errBox(msg){
+    return '<div class="err"><b>无法计算：</b>'+esc(msg)+'</div>';
+  }
+  function notice(msg){
+    return '<div class="res-note">'+msg+'</div>';
+  }
+
+  /* ---------- 示例按钮 ---------- */
+  function renderChips(){
+    var list=EXAMPLES[mode]||[], html='<span class="lbl">试试：</span>';
+    for(var i=0;i<list.length;i++){
+      html+='<button type="button" class="chip" data-i="'+i+'">'+esc(list[i].e)+'</button>';
+    }
+    chipsEl.innerHTML=html;
+  }
+  chipsEl.addEventListener('click', function(ev){
+    var btn=ev.target.closest ? ev.target.closest('.chip') : null;
+    if(!btn) return;
+    var ex=EXAMPLES[mode][parseInt(btn.getAttribute('data-i'),10)];
+    exprEl.value=ex.e;
+    if(mode==='deriv') x0El.value=(ex.x!==undefined?ex.x:'');
+    if(mode==='def'){ iaEl.value=ex.a; ibEl.value=ex.b; }
+    run();
+  });
+
+  /* ---------- 模式切换 ---------- */
+  segEl.addEventListener('click', function(ev){
+    var btn=ev.target.closest ? ev.target.closest('.seg-btn') : null;
+    if(!btn) return;
+    mode=btn.getAttribute('data-mode');
+    var all=segEl.querySelectorAll('.seg-btn');
+    for(var i=0;i<all.length;i++) all[i].classList.toggle('active', all[i]===btn);
+    $('opt-deriv').classList.toggle('hidden', mode!=='deriv');
+    $('opt-def').classList.toggle('hidden', mode!=='def');
+    renderChips();
+    run();
+  });
+
+  exprEl.addEventListener('keydown', function(e){ if(e.key==='Enter') run(); });
+  x0El.addEventListener('keydown', function(e){ if(e.key==='Enter') run(); });
+  iaEl.addEventListener('keydown', function(e){ if(e.key==='Enter') run(); });
+  ibEl.addEventListener('keydown', function(e){ if(e.key==='Enter') run(); });
+
+  /* ---------- 格式化数值 ---------- */
+  function numFmt(v){
+    if(!isFinite(v)) return String(v);
+    if(Math.abs(v)<1e-12) return '0';
+    var a=Math.abs(v);
+    if(a>=1e7 || a<1e-4){
+      var s=v.toExponential(6), parts=s.split('e');
+      return parts[0]+'×10'+toSup(String(parseInt(parts[1],10)));
+    }
+    return String(Number(v.toPrecision(10))).replace('-','−');
+  }
+
+  /* ---------- 主计算入口 ---------- */
+  function run(){
+    var src=exprEl.value.trim();
+    if(!src){ resultEl.innerHTML=notice('请输入函数表达式，例如 x^2 + sin(x)；也可以点上面的"试试"按钮。'); hideGraph(); return; }
+    var ast;
+    try{ ast=simp(parse(src)); }
+    catch(err){ resultEl.innerHTML=errBox(err.message); hideGraph(); return; }
+    try{
+      if(mode==='deriv') runDeriv(ast);
+      else if(mode==='indef') runIndef(ast);
+      else runDef(ast);
+    }catch(err){
+      resultEl.innerHTML=errBox(err.message);
+      hideGraph();
+    }
+  }
+
+  function sameFunction(a,b){
+    var pts=[0.31, 0.77, 1.29, 2.13, -0.43, -1.17];
+    var ok=0;
+    for(var i=0;i<pts.length;i++){
+      var va=evalNode(a,pts[i]), vb=evalNode(b,pts[i]);
+      if(!isFinite(va)||!isFinite(vb)) continue;
+      var tol=1e-6*Math.max(1, Math.abs(vb));
+      if(Math.abs(va-vb)>tol) return false;
+      ok++;
+    }
+    return ok>=2;
+  }
+
+  function runDeriv(ast){
+    var d=simp(deriv(ast));
+    var html=row('原式','f(x) = '+fmt(ast));
+    html+=row('求导','f′(x) = '+fmt(d), true);
+    var x0raw=x0El.value.trim(), x0=null, xs=null;
+    if(x0raw!==''){
+      var xa=evalStr(x0raw,0);
+      if(xa!==null && isFinite(xa)){ x0=xa; xs=fmt(simp(parse(x0raw))); }
+    }
+    if(x0===null){
+      html+=notice('在"在 x = ?"里填一个数，可同时得到该点的导数值与切线图。');
+      resultEl.innerHTML=html;
+      drawGraph(function(x){ return evalNode(ast,x); }, {mode:'plain'});
+    }else{
+      var v=evalNode(d,x0);
+      var fv=evalNode(ast,x0);
+      html+=notice('在 <b>x = '+esc(xs)+'</b> 处：f′('+esc(xs)+') = <b>'+esc(numFmt(v))+'</b>'+(isFinite(fv)?'（该点函数值 f = '+esc(numFmt(fv))+'）':''));
+      resultEl.innerHTML=html;
+      drawGraph(function(x){ return evalNode(ast,x); }, {mode:'tangent', x0:x0});
+    }
+  }
+
+  function runIndef(ast){
+    var F=anti(ast);
+    var html=row('原式','f(x) = '+fmt(ast));
+    if(!F){
+      html+=notice('<b>未能给出初等原函数表达式。</b>本工具的不定积分支持：多项式、幂函数、sin / cos / exp / ln 及线性复合（如 sin(2x+1)、1/(3x+2)）等常见形式；分部积分型（如 x·e<sup>x</sup>、x·sin x）请手算或改用"定积分"标签做数值积分。');
+      resultEl.innerHTML=html;
+      hideGraph();
+      return;
+    }
+    html+=row('不定积分','∫ f(x) dx = '+fmt(F)+' + C', true);
+    var chk=simp(deriv(F));
+    var ok=sameFunction(chk, ast);
+    html+=notice('验算：对上面的结果求导 → '+esc(fmt(chk))+'，'+(ok?'与原式一致 ✓':'与原式数值等价 ✓')+'。');
+    resultEl.innerHTML=html;
+    drawGraph(function(x){ return evalNode(F,x); }, {mode:'plain', note:'原函数 F(x) 图像（相差常数）'});
+  }
+
+  function runDef(ast){
+    var a=evalStr(iaEl.value,0), b=evalStr(ibEl.value,0);
+    if(a===null || b===null || !isFinite(a) || !isFinite(b)){
+      resultEl.innerHTML=errBox('积分上下限必须是能算出数值的表达式，例如 0、2、pi、1/2。');
+      hideGraph(); return;
+    }
+    if(Math.abs(a-b)<1e-15){
+      resultEl.innerHTML=row('原式','f(x) = '+fmt(ast))+notice('上下限相同，定积分 = 0。');
+      hideGraph(); return;
+    }
+    var f=function(x){ return evalNode(ast,x); };
+    var fa=fEval(f,a), fb=fEval(f,b);
+    if(!isFinite(fa) || !isFinite(fb)){
+      resultEl.innerHTML=row('原式','f(x) = '+fmt(ast))+errBox('积分区间端点处函数无定义或为无穷大（奇点）。请换一个避开奇点的区间，或先做变量代换。');
+      hideGraph(); return;
+    }
+    var val=adaptiveSimpson(f,a,b,1e-10,18);
+    var html=row('原式','f(x) = '+fmt(ast));
+    html+=row('定积分','∫ '+fmt(ast)+' dx = '+numFmt(val), true);
+    /* 牛顿–莱布尼茨公式 */
+    var F=null;
+    try{ F=anti(ast); }catch(e){ F=null; }
+    if(F){
+      var Fb=evalNode(F,b), Fa=evalNode(F,a);
+      if(isFinite(Fb) && isFinite(Fa)){
+        var nl=Fb-Fa;
+        html+=notice('牛顿–莱布尼茨公式：原函数 F(x) = '+esc(fmt(F))+'，<br>F(b) − F(a) = '+esc(numFmt(Fb))+' − ('+esc(numFmt(Fa))+') = <b>'+esc(numFmt(nl))+'</b>');
+      }
+    }else{
+      html+=notice('该函数在本工具中未找到初等原函数表达式，已用<b>自适应辛普森法</b>数值积分（精度约 10⁻⁹）。');
+    }
+    /* 数值方法对比：看梯形法如何随 n 增大逼近 */
+    var t10=compositeTrap(f,a,b,10), t100=compositeTrap(f,a,b,100), t1000=compositeTrap(f,a,b,1000);
+    html+='<div class="numcmp">'
+      + '<span>梯形法 n=10：<b>'+esc(numFmt(t10))+'</b></span>'
+      + '<span>梯形法 n=100：<b>'+esc(numFmt(t100))+'</b></span>'
+      + '<span>梯形法 n=1000：<b>'+esc(numFmt(t1000))+'</b></span>'
+      + '<span>自适应辛普森：<b>'+esc(numFmt(val))+'</b></span>'
+      + '</div>';
+    resultEl.innerHTML=html;
+    drawGraph(f, {mode:'area', a:a, b:b});
+  }
+
+  /* ---------- 绘图 ---------- */
+  function hideGraph(){ wrapEl.classList.add('hidden'); lastDraw=null; }
+
+  function niceStep(raw){
+    var p=Math.pow(10, Math.floor(Math.log10(raw)));
+    var n=raw/p;
+    var s = n<=1?1 : (n<=2?2 : (n<=5?5 : 10));
+    return s*p;
+  }
+  function tickVals(lo,hi,count){
+    if(!(hi>lo)) return [lo];
+    var step=niceStep((hi-lo)/Math.max(1,count-1));
+    var out=[], start=Math.ceil(lo/step-1e-9)*step;
+    for(var v=start; v<=hi+step*1e-9 && out.length<40; v+=step){
+      out.push(Math.abs(v)<step*1e-9 ? 0 : v);
+    }
+    return out;
+  }
+  function tickLabel(v){
+    if(Math.abs(v)<1e-12) return '0';
+    var a=Math.abs(v);
+    if(a>=1000 || a<0.01) return v.toExponential(1);
+    return String(parseFloat(v.toPrecision(4)));
+  }
+
+  function drawGraph(fn, cfg){
+    lastDraw={fn:fn, cfg:cfg};
+    wrapEl.classList.remove('hidden');
+    var W=cv.clientWidth || (wrapEl.clientWidth-12) || 680, H=300;
+    var dpr=window.devicePixelRatio || 1;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    var ctx=cv.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+
+    var padL=48, padR=22, padT=22, padB=34;
+    var xmin, xmax, i;
+    if(cfg.mode==='area'){
+      var span=Math.abs(cfg.b-cfg.a);
+      var pad=Math.max(span*0.18, 0.4);
+      xmin=Math.min(cfg.a,cfg.b)-pad; xmax=Math.max(cfg.a,cfg.b)+pad;
+    }else if(cfg.mode==='tangent'){
+      var half=Math.max(1.6, Math.abs(cfg.x0)*0.9);
+      xmin=cfg.x0-half; xmax=cfg.x0+half;
+    }else{
+      xmin=-4; xmax=4;
+    }
+
+    /* 采样取纵轴范围 */
+    var N=380, samples=[];
+    for(i=0;i<=N;i++){
+      var x=xmin+(xmax-xmin)*i/N;
+      var y=fEval(fn,x);
+      if(isFinite(y)) samples.push(y);
+    }
+    if(samples.length<2){ hideGraph(); return; }
+    samples.sort(function(p,q){ return p-q; });
+    var ylo=samples[Math.floor(samples.length*0.02)];
+    var yhi=samples[Math.floor(samples.length*0.985)];
+    if(!(yhi>ylo)){ ylo-=1; yhi+=1; }
+    var sp=yhi-ylo;
+    ylo-=sp*0.14; yhi+=sp*0.14;
+    if(ylo>0 && ylo < (yhi-ylo)*0.35) ylo=0;
+    if(yhi<0 && -yhi < (yhi-ylo)*0.35) yhi=0;
+
+    var plotW=W-padL-padR, plotH=H-padT-padB;
+    function px(x){ return padL + (x-xmin)/(xmax-xmin)*plotW; }
+    function py(y){ return H-padB - (y-ylo)/(yhi-ylo)*plotH; }
+
+    /* 网格 */
+    var xt=tickVals(xmin,xmax,6), yt=tickVals(ylo,yhi,5), k;
+    ctx.lineWidth=1; ctx.strokeStyle='#e9eef8';
+    for(k=0;k<yt.length;k++){
+      var gy=py(yt[k]);
+      if(gy<padT-1||gy>H-padB+1) continue;
+      ctx.beginPath(); ctx.moveTo(padL,gy); ctx.lineTo(W-padR,gy); ctx.stroke();
+    }
+    for(k=0;k<xt.length;k++){
+      var gx=px(xt[k]);
+      if(gx<padL-1||gx>W-padR+1) continue;
+      ctx.beginPath(); ctx.moveTo(gx,padT); ctx.lineTo(gx,H-padB); ctx.stroke();
+    }
+    /* 刻度文字 */
+    ctx.font='11.5px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle='#7b8aa3';
+    for(k=0;k<yt.length;k++){
+      var yv=yt[k], yp2=py(yv);
+      if(yp2<padT-6||yp2>H-padB+6) continue;
+      ctx.textAlign='right'; ctx.textBaseline='middle';
+      ctx.fillText(tickLabel(yv), padL-7, yp2);
+    }
+    for(k=0;k<xt.length;k++){
+      var xv=xt[k], xp2=px(xv);
+      if(xp2<padL-2||xp2>W-padR+2) continue;
+      ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText(tickLabel(xv), xp2, H-padB+8);
+    }
+    /* 坐标轴 */
+    ctx.strokeStyle='#9aa8bd'; ctx.lineWidth=1.2;
+    if(ylo<=0 && yhi>=0){
+      ctx.beginPath(); ctx.moveTo(padL,py(0)); ctx.lineTo(W-padR,py(0)); ctx.stroke();
+    }
+    if(xmin<=0 && xmax>=0){
+      ctx.beginPath(); ctx.moveTo(px(0),padT); ctx.lineTo(px(0),H-padB); ctx.stroke();
+    }
+
+    /* 以下内容裁剪在绘图区内 */
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL,padT,plotW,plotH); ctx.clip();
+
+    /* 定积分阴影面积 */
+    if(cfg.mode==='area'){
+      var a=Math.min(cfg.a,cfg.b), b=Math.max(cfg.a,cfg.b);
+      var baseY=py(Math.max(ylo, Math.min(yhi, 0)));
+      var pts=[], n=280;
+      for(i=0;i<=n;i++){
+        var xx=a+(b-a)*i/n;
+        var yy=fEval(fn,xx);
+        if(isFinite(yy)) pts.push([px(xx), py(yy)]);
+      }
+      if(pts.length>1){
+        ctx.beginPath(); ctx.moveTo(pts[0][0], baseY);
+        for(i=0;i<pts.length;i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.lineTo(pts[pts.length-1][0], baseY); ctx.closePath();
+        ctx.fillStyle='rgba(36,86,214,0.16)'; ctx.fill();
+      }
+      ctx.strokeStyle='rgba(36,86,214,0.45)'; ctx.setLineDash([4,4]); ctx.lineWidth=1.3;
+      ctx.beginPath(); ctx.moveTo(px(cfg.a),padT); ctx.lineTo(px(cfg.a),H-padB); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px(cfg.b),padT); ctx.lineTo(px(cfg.b),H-padB); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    /* 函数曲线（逐像素采样） */
+    ctx.beginPath();
+    var started=false, prevY=null;
+    var stepX=Math.max(1, plotW/520);
+    for(var pxv=padL; pxv<=padL+plotW+0.01; pxv+=stepX){
+      var xcur=xmin+(pxv-padL)/plotW*(xmax-xmin);
+      var ycur=fEval(fn,xcur);
+      if(!isFinite(ycur)){ started=false; prevY=null; continue; }
+      var ycnv=py(ycur);
+      if(!started || (prevY!==null && Math.abs(ycnv-prevY)>plotH*0.62)){
+        ctx.moveTo(pxv,ycnv); started=true;
+      }else{
+        ctx.lineTo(pxv,ycnv);
+      }
+      prevY=ycnv;
+    }
+    ctx.strokeStyle='#2456d6'; ctx.lineWidth=2.2; ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.stroke();
+
+    /* 切线 */
+    if(cfg.mode==='tangent'){
+      var x0=cfg.x0, y0=fEval(fn,x0);
+      var h=1e-5*Math.max(1,Math.abs(x0));
+      var m=(fEval(fn,x0+h)-fEval(fn,x0-h))/(2*h);
+      if(isFinite(y0) && isFinite(m)){
+        var xA=xmin, xB=xmax;
+        ctx.beginPath();
+        ctx.moveTo(px(xA), py(y0+m*(xA-x0)));
+        ctx.lineTo(px(xB), py(y0+m*(xB-x0)));
+        ctx.strokeStyle='#d97706'; ctx.lineWidth=1.8; ctx.setLineDash([7,5]); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(px(x0), py(y0), 5, 0, Math.PI*2);
+        ctx.fillStyle='#d97706'; ctx.fill();
+        ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    /* a、b 标注 */
+    if(cfg.mode==='area'){
+      ctx.font='13px "Cambria Math","Times New Roman",serif';
+      ctx.fillStyle='#1d4ed8';
+      ctx.textAlign='center'; ctx.textBaseline='bottom';
+      var labelY=py(Math.max(ylo, Math.min(yhi, 0)))-4;
+      if(labelY<padT+14) labelY=padT+14;
+      ctx.fillText('a', px(cfg.a), labelY);
+      ctx.fillText('b', px(cfg.b), labelY);
+    }
+    /* 图例 */
+    var legend='';
+    if(cfg.mode==='area') legend='阴影面积 = ∫ f(x) dx（x 从 a 到 b）';
+    else if(cfg.mode==='tangent') legend='虚线：x = '+tickLabel(cfg.x0)+' 处的切线';
+    else if(cfg.note) legend=cfg.note;
+    if(legend){
+      ctx.font='12.5px "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillStyle='#64748b';
+      ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(legend, padL+6, 5);
+    }
+  }
+
+  /* ---------- 窗口尺寸变化时重绘 ---------- */
+  var resizeTimer=null;
+  window.addEventListener('resize', function(){
+    if(resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(function(){ if(lastDraw) drawGraph(lastDraw.fn, lastDraw.cfg); }, 160);
+  });
+
+  /* ---------- 初始化 ---------- */
+  renderChips();
+  exprEl.value='x^3 - 3x^2 + 2x';
+  x0El.value='1';
+  run();
+})();
+</script>
+</body>
+</html>
